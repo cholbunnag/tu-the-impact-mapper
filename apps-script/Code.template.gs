@@ -65,6 +65,8 @@ function doPost(e) {
       case 'analyze': return json_(analyze_(req));
       case 'save': return json_(save_(req.record || {}, req.recorder || ''));
       case 'recent': return json_(recent_(req.limit || 20));
+      case 'dashboard': return json_(dashboard_());
+      case 'dashboard': return json_(dashboard_());
       default: throw new Error('Unknown action: ' + req.action);
     }
   } catch (err) {
@@ -559,6 +561,77 @@ function recent_(limit) {
     if (c && byId[id].codes.indexOf(c) < 0) byId[id].codes.unshift(c);
   });
   return { ok: true, items: order.slice(0, limit).map(function (id) { var x = byId[id]; x.indicators = x.codes.join('; '); delete x.codes; return x; }) };
+}
+
+/** One compact record per activity, for the dashboard (aggregation happens in the browser). */
+function dashboard_() {
+  var ss = ss_();
+  var sh = ss.getSheetByName(SHEET_ACTIVITIES);
+  var acts = {}, order = [];
+  if (sh && sh.getLastRow() > 1) {
+    var v = sh.getRange(2, 1, sh.getLastRow() - 1, ACTIVITY_HEADERS.length).getValues();
+    v.forEach(function (r) {
+      var id = r[0]; if (!id) return;
+      if (!acts[id]) {
+        var d = r[col_('วันที่จัดกิจกรรม (เริ่ม)')];
+        acts[id] = {
+          id: id, name: String(r[col_('ชื่อกิจกรรม')]),
+          date: d instanceof Date ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd') : String(d || ''),
+          year: String(r[col_('ปีข้อมูล (ค.ศ.)')] || ''),
+          lead: String(r[col_('หน่วยงานหลัก')] || ''),
+          units: String(r[col_('หน่วยงานผู้จัด (ทั้งหมด)')] || '').split(/\s*;\s*/).filter(String).map(function (n) { return { name: n, type: '' }; }),
+          areas: String(r[col_('ประเภทกิจกรรม (THE)')] || '').split(/\s*;\s*/).filter(String).map(function (a) { return a.split(' ')[0].toLowerCase(); }),
+          campus: String(r[col_('ศูนย์การศึกษา')] || '').split(/\s*;\s*/).filter(String),
+          sdgs: String(r[col_('SDG ที่เกี่ยวข้อง (ทั้งหมด)')] || '').split(/\s*;\s*/).map(function (x) { return parseInt(x.replace(/\D/g, ''), 10); }).filter(Boolean),
+          inds: [], url: String(r[col_('ลิงก์ต้นทาง')] || ''), status: String(r[col_('สถานะการตรวจทาน')] || '')
+        };
+        order.push(id);
+      }
+      var code = String(r[col_('รหัสตัวชี้วัด THE')] || '');
+      if (code) acts[id].inds.push({ code: code, strength: String(r[col_('ระดับความสอดคล้อง')] || '') });
+    });
+  }
+  // unit types from the long table
+  var lsh = ss.getSheetByName(SHEET_LONG);
+  if (lsh && lsh.getLastRow() > 1) {
+    lsh.getRange(2, 1, lsh.getLastRow() - 1, 6).getValues().forEach(function (r) {
+      var a = acts[r[0]]; if (!a) return;
+      a.units.forEach(function (u) { if (u.name === String(r[4])) u.type = String(r[5] || ''); });
+    });
+  }
+  return { ok: true, activities: order.map(function (id) { return acts[id]; }), generatedAt: new Date().toISOString() };
+}
+
+/** Live dashboard data: one compact item per activity (Record ID), read fresh from the Activities tab on every call,
+ *  so edits made directly in the Google Sheet show up the next time the dashboard refreshes. */
+function dashboard_() {
+  var sh = ss_().getSheetByName(SHEET_ACTIVITIES);
+  var items = [], byId = {};
+  if (sh && sh.getLastRow() > 1) {
+    var v = sh.getRange(2, 1, sh.getLastRow() - 1, ACTIVITY_HEADERS.length).getValues();
+    var split = function (x) { return String(x || '').split(/\s*;\s*/).map(function (t) { return t.trim(); }).filter(String); };
+    v.forEach(function (r) {
+      var id = r[0]; if (!id) return;
+      var it = byId[id];
+      if (!it) {
+        var d = r[col_('วันที่จัดกิจกรรม (เริ่ม)')];
+        it = byId[id] = {
+          id: String(id), name: String(r[col_('ชื่อกิจกรรม')]),
+          date: d instanceof Date ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd') : String(d || ''),
+          year: String(r[col_('ปีข้อมูล (ค.ศ.)')] || (d instanceof Date ? d.getFullYear() : '')),
+          units: split(r[col_('หน่วยงานผู้จัด (ทั้งหมด)')]), lead: String(r[col_('หน่วยงานหลัก')] || ''),
+          campus: split(r[col_('ศูนย์การศึกษา')]),
+          areas: split(r[col_('ประเภทกิจกรรม (THE)')]).map(function (a) { return a.replace(/\s*\(.*$/, '').toLowerCase(); }),
+          sdgs: split(r[col_('SDG ที่เกี่ยวข้อง (ทั้งหมด)')]).map(function (x) { return parseInt(x.replace(/\D/g, ''), 10); }).filter(Boolean),
+          codes: [], url: String(r[col_('ลิงก์ต้นทาง')] || ''), status: String(r[col_('สถานะการตรวจทาน')] || '')
+        };
+        items.push(it);
+      }
+      var c = String(r[col_('รหัสตัวชี้วัด THE')] || '').trim();
+      if (c && it.codes.indexOf(c) < 0) it.codes.push(c);
+    });
+  }
+  return { ok: true, updated: new Date().toISOString(), items: items };
 }
 
 /* =================================== SETUP ================================== */

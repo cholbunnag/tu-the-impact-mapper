@@ -119,6 +119,9 @@
       <button class="btn ghost small" id="addOrg">+ เพิ่มหน่วยงาน</button>
       <datalist id="unitList"></datalist>
 
+      <label>ประเภทกิจกรรมตามกรอบ THE <span class="ind-meta">(เลือกได้มากกว่า 1)</span></label>
+      <div class="checks" id="areas"></div>
+
       <label>ศูนย์การศึกษา</label>
       <div class="checks" id="campuses"></div>
 
@@ -172,7 +175,7 @@
       <div id="recentBox">กำลังโหลด…</div>
     </div>
   </section>
-  <div class="foot">พัฒนาโดย SDG Move มหาวิทยาลัยธรรมศาสตร์ · ตัวชี้วัดอ้างอิง THE Impact Rankings Methodology 2025 v1.2 (ใช้ต่อใน Sustainability Impact Ratings)</div>
+  <div class="foot">พัฒนาโดย SDG Move มหาวิทยาลัยธรรมศาสตร์ · ตัวชี้วัดอ้างอิง THE Sustainability Impact Ratings Methodology 2026 v2</div>
 </main>
 
 <dialog id="settings">
@@ -259,13 +262,15 @@ const arr = v => { if (Array.isArray(v)) return v; if (v==null||v==='') return [
   if (typeof v==='string'){ try{ const p=JSON.parse(v); return Array.isArray(p)?p:[p]; }catch(e){ return v.split(/\s*[;\n]\s*/).filter(Boolean); } } return [v]; };
 function renderReview(r){
   const a = r.result;
-  ['organizers','sdgs','indicators','campus','partners','missing_info'].forEach(k=>a[k]=arr(a[k]));
+  ['organizers','sdgs','indicators','campus','partners','missing_info','activity_areas'].forEach(k=>a[k]=arr(a[k]));
+  a.organizers = a.organizers.map(o=>typeof o==='string'?{name:o,type:'คณะ',is_lead:false}:o);
   STATE = {
     orgs: (a.organizers||[]).map(o=>({...o})),
     sdgs: new Set((a.sdgs||[]).map(s=>s.sdg)),
     primary: ((a.sdgs||[]).find(s=>s.is_primary)||a.sdgs?.[0]||{}).sdg || '',
     inds: (a.indicators||[]).map(x=>({...x, on:true})),
-    campus: new Set(a.campus||[])
+    campus: new Set(a.campus||[]),
+    areas: new Set(a.activity_areas||[])
   };
   if (!STATE.orgs.length) STATE.orgs.push({name:'',type:'คณะ',is_lead:true});
   const p = r.page||{};
@@ -280,7 +285,7 @@ function renderReview(r){
   $('f_venue').value=a.venue||''; $('f_target').value=a.target_group||'';
   $('f_participants').value = a.participants ?? ''; $('f_partners').value=(a.partners||[]).join('; ');
   $('f_summary').value=a.summary_th||''; $('f_evidence').value=''; $('f_notes').value='';
-  renderOrgs(); renderCampus(); renderSdgs(); renderInds();
+  renderOrgs(); renderAreas(); renderCampus(); renderSdgs(); renderInds();
   show('step2msg'); $('step2').classList.remove('hidden'); $('step2').scrollIntoView({behavior:'smooth'});
 }
 
@@ -301,6 +306,11 @@ function renderOrgs(){
 }
 $('addOrg').onclick=()=>{ STATE.orgs.push({name:'',type:'คณะ',is_lead:!STATE.orgs.length}); renderOrgs(); };
 
+const AREA_LABELS = {teaching:'Teaching — การสอน', research:'Research — การวิจัย', stewardship:'Stewardship — การบริหารจัดการภายใน', outreach:'Outreach — การบริการและเชื่อมโยงสังคม'};
+function renderAreas(){
+  $('areas').innerHTML = Object.keys(AREA_LABELS).map(k=>`<label><input type="checkbox" value="${k}" ${STATE.areas.has(k)?'checked':''}> ${AREA_LABELS[k]}</label>`).join('');
+  $('areas').querySelectorAll('input').forEach(cb=>cb.onchange=()=>cb.checked?STATE.areas.add(cb.value):STATE.areas.delete(cb.value));
+}
 function renderCampus(){
   $('campuses').innerHTML = META.campuses.map(c=>`<label><input type="checkbox" value="${c}" ${STATE.campus.has(c)?'checked':''}> ${c}</label>`).join('');
   $('campuses').querySelectorAll('input').forEach(cb=>cb.onchange=()=>cb.checked?STATE.campus.add(cb.value):STATE.campus.delete(cb.value));
@@ -323,7 +333,7 @@ function renderInds(){
       <input type="checkbox" ${x.on?'checked':''} data-on="${i}" style="margin-top:5px">
       <span><span class="ind-code">${esc(x.code)}</span> ${esc(x.title)}
       <span class="badge b-${x.strength||'user'}">${({strong:'สอดคล้องมาก',moderate:'สอดคล้องบางส่วน',weak:'เกี่ยวข้องเล็กน้อย'})[x.strength]||'เพิ่มโดยผู้ใช้'}</span>
-      <div class="ind-meta">SDG ${x.sdg} · ${esc(x.metric)} ${esc(x.metric_title)}</div></span></label>
+      <div class="ind-meta">SDG ${x.sdg} · ${esc(x.metric)} ${esc(x.metric_title)}${x.area?` · หมวด ${esc(x.area)}`:''}</div></span></label>
       <button class="x" data-rm="${i}" title="ลบ">×</button></div>
     <textarea data-rat="${i}" placeholder="เหตุผลการ map">${esc(x.rationale)}</textarea></div>`).join('')
     : '<div class="msg info">ยังไม่มีตัวชี้วัด — เลือกเพิ่มจากรายการด้านล่าง</div>';
@@ -355,7 +365,8 @@ function collect(){
     partners: $('f_partners').value.split(/[;\n]/).map(s=>s.trim()).filter(Boolean),
     summary_th:$('f_summary').value.trim(),
     sdgs:[...STATE.sdgs].sort((a,b)=>a-b), primary_sdg: STATE.primary,
-    indicators: STATE.inds.filter(x=>x.on).map(x=>({code:x.code, sdg:x.sdg, title:x.title, rationale:x.rationale})),
+    indicators: STATE.inds.filter(x=>x.on).map(x=>({code:x.code, sdg:x.sdg, title:x.title, area:x.area||'', strength:x.strength||'', rationale:x.rationale})),
+    activity_areas:[...STATE.areas],
     confidence: AI.result.confidence, source_url:$('url').value.trim(), source_type: AI.sourceType,
     evidence_links:$('f_evidence').value.trim(), notes:$('f_notes').value.trim()
   };
@@ -364,20 +375,21 @@ function wasEdited(rec){
   const a=AI.result, j=v=>JSON.stringify(v);
   return rec.activity_name_th!==(a.activity_name_th||'') || rec.start_date!==(a.start_date||'') || rec.end_date!==(a.end_date||'') ||
     j(rec.organizers.map(o=>o.name))!==j((a.organizers||[]).map(o=>o.name)) || j(rec.sdgs)!==j((a.sdgs||[]).map(s=>s.sdg).sort((x,y)=>x-y)) ||
-    j(rec.indicators.map(x=>x.code))!==j((a.indicators||[]).map(x=>x.code)) || j(rec.campus)!==j(a.campus||[]) || rec.summary_th!==(a.summary_th||'');
+    j(rec.indicators.map(x=>x.code))!==j((a.indicators||[]).map(x=>x.code)) || j(rec.campus)!==j(a.campus||[]) || j([...rec.activity_areas].sort())!==j([...(a.activity_areas||[])].sort()) || rec.summary_th!==(a.summary_th||'');
 }
 $('saveBtn').onclick = async () => {
   const rec = collect();
   if (!rec.activity_name_th) return show('step2msg','warn','กรุณาระบุชื่อกิจกรรม');
   if (!rec.organizers.length) return show('step2msg','warn','กรุณาระบุหน่วยงานผู้จัดอย่างน้อย 1 หน่วยงาน');
   if (!rec.sdgs.length) return show('step2msg','warn','กรุณาเลือก SDG อย่างน้อย 1 เป้าหมาย');
+  if (!rec.activity_areas.length) return show('step2msg','warn','กรุณาเลือกประเภทกิจกรรมตามกรอบ THE อย่างน้อย 1 ประเภท');
   if (!cfg().name && !DEMO){ openSettings(); return show('step2msg','warn','กรุณาใส่ชื่อผู้บันทึกในหน้าตั้งค่า'); }
   rec.edited = wasEdited(rec);
   busy('saveBtn','saveSpin',true); show('step2msg');
   try {
     const r = await api('save', {record:rec, recorder:cfg().name});
     $('step1').classList.add('hidden'); $('step2').classList.add('hidden'); $('done').classList.remove('hidden');
-    show('doneMsg','ok', `บันทึกกิจกรรม <b>${esc(rec.activity_name_th)}</b> แล้ว (รหัส ${esc(r.id)}) · ${rec.organizers.length} หน่วยงาน × ${rec.indicators.length||rec.sdgs.length} ตัวชี้วัด/SDG = ${r.longRows} แถวในแท็บ Mapping_Long<br><a href="${esc(r.sheetUrl)}" target="_blank" rel="noopener">เปิด Google Sheet</a>`);
+    show('doneMsg','ok', `บันทึกกิจกรรม <b>${esc(rec.activity_name_th)}</b> แล้ว (รหัส ${esc(r.id)}) · บันทึกเป็น ${r.rows} แถวในแท็บ Activities (1 แถวต่อ 1 ตัวชี้วัด)<br><a href="${esc(r.sheetUrl)}" target="_blank" rel="noopener">เปิด Google Sheet</a>`);
     window.scrollTo({top:0,behavior:'smooth'});
   } catch(e){ show('step2msg','err',esc(e.message)); }
   finally { busy('saveBtn','saveSpin',false); }
@@ -391,8 +403,8 @@ async function loadRecent(){
   try {
     if (!META) { META = await api('meta'); fillMeta(); }
     const r = await api('recent',{limit:20});
-    $('recentBox').innerHTML = r.items.length ? `<table><tr><th>วันที่จัด</th><th>กิจกรรม</th><th>หน่วยงาน</th><th>SDG</th><th>ตัวชี้วัด</th><th>ผู้บันทึก</th></tr>${
-      r.items.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name)}</td><td>${esc(x.units)}</td><td>${esc(x.sdgs)}</td><td>${esc(x.indicators)}</td><td>${esc(x.recorder)}</td></tr>`).join('')}</table>`
+    $('recentBox').innerHTML = r.items.length ? `<table><tr><th>วันที่จัด</th><th>กิจกรรม</th><th>หน่วยงาน</th><th>ประเภท</th><th>SDG</th><th>ตัวชี้วัด</th><th>ผู้บันทึก</th></tr>${
+      r.items.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name)}</td><td>${esc(x.units)}</td><td>${esc((x.areas||'').replace(/ \([^)]*\)/g,''))}</td><td>${esc(x.sdgs)}</td><td>${esc(x.indicators)}</td><td>${esc(x.recorder)}</td></tr>`).join('')}</table>`
       : 'ยังไม่มีข้อมูล';
   } catch(e){ $('recentBox').innerHTML=`<div class="msg err">${esc(e.message)}</div>`; }
 }
@@ -407,16 +419,16 @@ async function demoApi(action){
     result:{is_tu_activity:true, activity_name_th:'อบรมเชิงปฏิบัติการ "เศรษฐกิจหมุนเวียนสำหรับวิสาหกิจชุมชน"', activity_name_en:'Workshop on Circular Economy for Community Enterprises',
       summary_th:'คณะเศรษฐศาสตร์ร่วมกับคณะสาธารณสุขศาสตร์จัดอบรมให้แก่วิสาหกิจชุมชนในจังหวัดปทุมธานี เรื่องการลดขยะและการใช้ทรัพยากรหมุนเวียน', start_date:'2026-11-18', end_date:'', date_note:'ระบุในโพสต์',
       organizers:[{name:'คณะเศรษฐศาสตร์',type:'คณะ',is_lead:true},{name:'คณะสาธารณสุขศาสตร์',type:'คณะ',is_lead:false}], campus:['รังสิต'], venue:'อาคารเรียนรวม SC', format:'ออนไซต์',
-      target_group:'สมาชิกวิสาหกิจชุมชน จ.ปทุมธานี', participants:60, partners:['สำนักงานพาณิชย์จังหวัดปทุมธานี'], sdgs:[{sdg:12,is_primary:true},{sdg:4,is_primary:false},{sdg:17,is_primary:false}],
-      indicators:[{code:'4.3.3',sdg:4,title:'Vocational training events (lifelong learning)',metric:'4.3',metric_title:'Lifelong learning measures',strength:'strong',rationale:'เป็นการอบรมทักษะวิชาชีพที่เปิดให้บุคคลภายนอก'},
-        {code:'17.2.2',sdg:17,title:'Cross sectoral dialogue about SDGs',metric:'17.2',metric_title:'Relationships to support the goals',strength:'moderate',rationale:'มีหน่วยงานรัฐร่วมจัด'}],
+      target_group:'สมาชิกวิสาหกิจชุมชน จ.ปทุมธานี', participants:60, activity_areas:['outreach'], partners:['สำนักงานพาณิชย์จังหวัดปทุมธานี'], sdgs:[{sdg:12,is_primary:true},{sdg:4,is_primary:false},{sdg:17,is_primary:false}],
+      indicators:[{code:'4.3.3',sdg:4,title:'Vocational training events (lifelong learning)',metric:'4.3',metric_title:'Lifelong learning measures',area:'outreach',strength:'strong',rationale:'เป็นการอบรมทักษะวิชาชีพที่เปิดให้บุคคลภายนอก'},
+        {code:'17.2.2',sdg:17,title:'Cross sectoral dialogue about SDGs',metric:'17.2',metric_title:'Relationships to support the goals',area:'outreach',strength:'moderate',rationale:'มีหน่วยงานรัฐร่วมจัด'}],
       confidence:'กลาง', missing_info:['ไม่พบจำนวนผู้เข้าร่วมที่ยืนยันได้']}};
-  if (action==='save') return {ok:true,id:'TU-DEMO-001',longRows:6,sheetUrl:'#'};
+  if (action==='save') return {ok:true,id:'TU-DEMO-001',rows:3,longRows:6,sheetUrl:'#'};
   if (action==='recent') return {ok:true,items:[
-    {date:'18/11/2026',name:'อบรมเชิงปฏิบัติการ "เศรษฐกิจหมุนเวียนสำหรับวิสาหกิจชุมชน"',units:'คณะเศรษฐศาสตร์; คณะสาธารณสุขศาสตร์',sdgs:'SDG 4; SDG 12; SDG 17',indicators:'4.3.3; 17.2.2',recorder:'ชล บุนนาค',url:'#'},
-    {date:'12/11/2026',name:'คลินิกสุขภาพเคลื่อนที่ชุมชนรอบศูนย์รังสิต',units:'คณะพยาบาลศาสตร์; โรงพยาบาลธรรมศาสตร์เฉลิมพระเกียรติ',sdgs:'SDG 3',indicators:'3.3.2; 3.3.1',recorder:'ทีม SDG Move',url:'#'},
-    {date:'05/11/2026',name:'เวทีเสวนานโยบายรับมือน้ำท่วมจังหวัดปทุมธานี',units:'คณะสถาปัตยกรรมศาสตร์และการผังเมือง',sdgs:'SDG 11; SDG 13; SDG 17',indicators:'13.3.3; 11.4.7; 17.2.2',recorder:'ทีม SDG Move',url:'#'},
-    {date:'28/10/2026',name:'ค่ายวิทยาศาสตร์สำหรับนักเรียนโรงเรียนในจังหวัดลำปาง',units:'คณะวิทยาศาสตร์และเทคโนโลยี',sdgs:'SDG 4',indicators:'4.3.4',recorder:'ทีม SDG Move',url:'#'}]};
+    {date:'18/11/2026',name:'อบรมเชิงปฏิบัติการ "เศรษฐกิจหมุนเวียนสำหรับวิสาหกิจชุมชน"',units:'คณะเศรษฐศาสตร์; คณะสาธารณสุขศาสตร์',sdgs:'SDG 4; SDG 12; SDG 17',indicators:'4.3.3; 17.2.2',areas:'Outreach',recorder:'ชล บุนนาค',url:'#'},
+    {date:'12/11/2026',name:'คลินิกสุขภาพเคลื่อนที่ชุมชนรอบศูนย์รังสิต',units:'คณะพยาบาลศาสตร์; โรงพยาบาลธรรมศาสตร์เฉลิมพระเกียรติ',sdgs:'SDG 3',indicators:'3.3.2; 3.3.1',areas:'Outreach',recorder:'ทีม SDG Move',url:'#'},
+    {date:'05/11/2026',name:'เวทีเสวนานโยบายรับมือน้ำท่วมจังหวัดปทุมธานี',units:'คณะสถาปัตยกรรมศาสตร์และการผังเมือง',sdgs:'SDG 11; SDG 13; SDG 17',indicators:'13.3.3; 11.4.7; 17.2.2',areas:'Outreach; Research',recorder:'ทีม SDG Move',url:'#'},
+    {date:'28/10/2026',name:'ค่ายวิทยาศาสตร์สำหรับนักเรียนโรงเรียนในจังหวัดลำปาง',units:'คณะวิทยาศาสตร์และเทคโนโลยี',sdgs:'SDG 4',indicators:'4.3.4',areas:'Outreach',recorder:'ทีม SDG Move',url:'#'}]};
 }
 
 loadMeta();

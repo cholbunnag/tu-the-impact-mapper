@@ -1,0 +1,272 @@
+1.1|Research on poverty
+1.2|Proportion of students receiving financial aid to attend university because of poverty
+1.2.1|Low income students receiving financial aid
+1.3|University anti-poverty programmes
+1.3.1|Bottom financial quintile admission target
+1.3.2|Bottom financial quintile student success
+1.3.3|Low-income student support
+1.3.4|Bottom financial quintile student support
+1.3.5|Low or lower-middle income countries student support
+1.4|Community anti-poverty programmes
+1.4.1|Local start-up assistance
+1.4.2|Local start-up financial assistance
+1.4.3|Programmes for services access
+1.4.4|Policy addressing poverty
+2.1|Research on hunger
+2.2|Campus food waste
+2.2.1|Campus food waste tracking
+2.2.2|Campus food waste (per person)
+2.3|Student hunger
+2.3.1|Student food insecurity and hunger
+2.3.2|Students hunger interventions
+2.3.3|Sustainable food choices on campus
+2.3.4|Healthy and affordable food choices
+2.3.5|Staff hunger interventions
+2.4|Proportion of graduates in agriculture and aquaculture including sustainability aspects
+2.4.1|Proportion of graduates in agriculture and aquaculture
+2.5|National hunger
+2.5.1|Access to food security knowledge
+2.5.2|Events for local farmers and food producers
+2.5.3|University access to local farmers and food producers
+2.5.4|Sustainable food purchases
+3.1|Research on health and well-being
+3.2|Number graduating in health professions
+3.2.1|Proportion of graduates in health professions
+3.3|Collaborations and health services
+3.3.1|Current collaborations with health institutions
+3.3.2|Health outreach programmes
+3.3.3|Shared sports facilities
+3.3.4|Sexual and reproductive health care services for students
+3.3.5|Mental health support for students
+3.3.6|Smoke-free policy
+3.3.7|Mental health support for staff
+4.1|Research on early years and lifelong learning education
+4.2|Proportion of graduates with teaching qualification
+4.2.1|Proportion of graduates with relevant qualification for teaching
+4.3|Lifelong learning measures
+4.3.1|Public resources (lifelong learning)
+4.3.2|Public events (lifelong learning)
+4.3.3|Vocational training events (lifelong learning)
+4.3.4|Education outreach activities beyond campus
+4.3.5|Lifelong learning access policy
+4.4|Proportion of first-generation students
+4.4.1|Proportion of first-generation students
+5.1|Research on gender equality
+5.2|Proportion of first-generation female students
+5.2.1|Proportion of women first-generation
+5.3|Student access measures
+5.3.1|Tracking access measures
+5.3.2|Policy for women applications and entry
+5.3.3|Women's access schemes
+5.3.4|Women's application in underrepresented subjects
+5.4|Proportion of senior female academics
+5.4.1|Proportion of senior female academics
+5.5|Proportion of women receiving degrees
+5.5.1|Proportion of female degrees awarded
+5.6|Women's progress measures
+5.6.1|Policy of non-discrimination against women
+5.6.2|Non-discrimination policies for transgender
+5.6.3|Maternity policy
+5.6.4|Childcare facilities for students
+5.6.5|Childcare facilities for staff and faculty
+5.6.6|Women's mentoring schemes
+5.6.7|Track women's graduation rate
+5.6.8|Policies protecting those reporting discrimination
+5.6.9|Paternity policy
+6.1|Research on water
+6.2|Water consumption per person
+6.2.1|Water consumption tracking
+6.2.2|Water consumption per person
+6.3|Water usage and care
+6.3.1|Wastewater treatment
+6.3.2|Preventing water system pollution
+6.3.3|Free drinking water provided
+6.3.4|Water-conscious building standards
+6.3.5|Water-conscious planting
+6.4|Water reuse
+6.4.1|Water reuse policy
+6.4.2|Water reuse measurement
+6.5|Water in the community
+6.5.1|Water management educational opportunities
+6.5.3|Off-campus water conservation support
+6.5.4|Sustainable water extraction on campus
+6.5.5|Cooperation on water security
+6.5.6|Promoting conscious water usage on campus
+6.5.7|Promoting conscious water usage in the wider community
+7.1|Research on clean energy
+7.2|University measures towards affordable and clean energy
+7.2.1|Energy-efficient renovation and building
+7.2.2|Upgrade buildings to higher energy efficiency
+7.2.3|Carbon reduction and emission reduction process
+7.2.4|Plan to reduce energy consumption
+7.2.5|Energy wastage identification
+7.2.6|Divestment policy
+7.3|Energy use density
+7.3.1|Energy usage per sqm
+7.4|Energy and the community
+7.4.1|Local community outreach for energy efficiency
+7.4.2|100% renewable energy pledge
+7.4.3|Energy efficiency services for industry
+7.4.4|Policy development for clean energy technology
+7.4.5|Assistance to low-carbon innovation
+7.5|Low-carbon energy use
+7.5.1|Low-carbon energy use
+8.1|Research on economic growth and employment
+8.2|Employment practice
+8.2.1|Employment practice living wage
+8.2.2|Employment practice unions
+8.2.3|Employment policy on discrimination
+8.2.4|Employment policy modern slavery
+8.2.5|Employment practice equivalent rights outsourcing
+8.2.6|Employment policy pay scale equity
+8.2.7|Tracking pay scale for gender equity
+8.2.8|Employment practice appeal process
+8.2.9|Employment practice labour rights
+8.3|Expenditure per employee
+8.3.1|Expenditure per employee
+8.4|Proportion of students taking work placements
+8.4.1|Proportion of students with work placements
+8.5|Proportion of employees on secure contracts
+8.5.1|Proportion of employees on secure contracts
+9.1|Research on industry, innovation and infrastructure
+9.2|Patents citing university research
+9.2.1|Number of patents citing research
+9.3|University spin offs
+9.3.1|Number of university spin offs
+9.4|Research income from industry and commerce
+9.4.1|Research income from industry and commerce per academic staff
+10.1|Research on reduced inequalities
+10.2|First-generation students
+10.2.1|First-generation students
+10.3|International students from developing countries
+10.3.1|Proportion of international students from developing countries
+10.4|Proportion of students with disabilities
+10.4.1|Proportion of students with disabilities
+10.5|Proportion of employees with disabilities
+10.5.1|Proportion of employees with disabilities
+10.6|Measures against discrimination
+10.6.1|Non-discriminatory admissions policy
+10.6.2|Access to university: track underrepresented groups applications
+10.6.3|Access to university: underrepresented groups recruitment
+10.6.4|Anti-discrimination policy
+10.6.5|University diversity officer
+10.6.6|Support for underrepresented groups
+10.6.7|Accessible facilities
+10.6.8|Disability support services
+10.6.9|Disability access scheme
+10.6.10|Disability accommodation policy
+10.6.11|Anti-harassment policy
+11.1|Research on sustainable cities and communities
+11.2|Support of arts and heritage
+11.2.1|Public access to buildings
+11.2.2|Public access to libraries
+11.2.3|Public access to museums
+11.2.4|Public access to green spaces
+11.2.5|Arts and heritage contribution
+11.2.6|Record and preserve cultural heritage
+11.3|Expenditure on arts and heritage
+11.3.1|Arts and heritage expenditure
+11.4|Sustainable practices
+11.4.1|Sustainable practices targets
+11.4.2|Promote sustainable commuting
+11.4.3|Allow remote working
+11.4.4|Affordable housing for employees
+11.4.5|Affordable housing for students
+11.4.6|Pedestrian priority on campus
+11.4.7|Local authority collaboration regarding planning and development
+11.4.8|Planning development: new build standards
+11.4.9|Building on brownfield sites
+12.1|Research on responsible consumption and production
+12.2|Operational measures
+12.2.1|Ethical sourcing policy
+12.2.3|Policy waste disposal: hazardous materials
+12.2.4|Policy waste disposal: landfill policy
+12.2.5|Policy for minimisation of plastic use
+12.2.6|Policy for minimisation of disposable items
+12.2.7|Disposable policy: extensions to services
+12.2.8|Minimisation policies extended to suppliers
+12.3|Proportion of recycled waste
+12.3.1|Waste tracking
+12.3.2|Proportion of waste recycled
+12.4|Publication of a sustainability report
+12.4.1|Publication of a sustainability report
+13.1|Research on climate action
+13.2|Low-carbon energy use
+13.2.1|Low carbon energy tracking
+13.2.2|Low-carbon energy use
+13.3|Environmental education measures
+13.3.1|Local education programmes on climate change
+13.3.2|Climate Action Plan, shared
+13.3.3|Co-operative planning for climate change disasters
+13.3.4|Inform and support government
+13.3.5|Environmental education: collaborate with NGO
+13.4|Commitment to carbon neutral university
+13.4.1|Commitment to carbon neutral university
+13.4.2|Achieve by date
+14.1|Research on life below water
+14.2|Supporting aquatic ecosystems through education
+14.2.1|Fresh-water ecosystems (community outreach)
+14.2.2|Sustainable fisheries (community outreach)
+14.2.3|Overfishing (community outreach)
+14.3|Supporting aquatic ecosystems through action
+14.3.1|Conservation and sustainable utilisation of the oceans (events)
+14.3.2|Food from aquatic ecosystems (policies)
+14.3.3|Maintain ecosystems and their biodiversity (direct work)
+14.3.4|Technologies towards aquatic ecosystem damage prevention (direct work)
+14.4|Water sensitive waste disposal
+14.4.1|Water discharge guidelines and standards
+14.4.2|Action plan to reducing plastic waste
+14.4.3|Reducing marine pollution (policy)
+14.5|Maintaining a local ecosystem
+14.5.1|Minimizing alteration of aquatic ecosystems (plan)
+14.5.2|Monitoring the health of aquatic ecosystems
+14.5.3|Programmes towards good aquatic stewardship practices
+14.5.4|Collaboration for shared aquatic ecosystems
+14.5.5|Watershed management strategy
+15.1|Research on land ecosystems
+15.2|Supporting land ecosystems through education
+15.2.1|Events about sustainable use of land
+15.2.2|Sustainably farmed food on campus
+15.2.3|Maintain and extend current ecosystems' biodiversity
+15.2.4|Educational programmes on ecosystems
+15.2.5|Sustainable management of land for agriculture (educational outreach)
+15.2.6|Sustainable management of land for tourism (educational outreach)
+15.3|Supporting land ecosystems through action
+15.3.1|Sustainable use, conservation and restoration of land (policy)
+15.3.2|Monitoring IUCN and other conservation species (policies)
+15.3.3|Local biodiversity included in planning and development
+15.3.4|Alien species impact reduction (policies)
+15.3.5|Collaboration for shared land ecosystems
+15.4|Land sensitive waste disposal
+15.4.1|Water discharge guidelines and standards
+15.4.2|Policy on plastic waste reduction
+15.4.3|Policy on hazardous waste disposal
+16.1|Research on peace and justice
+16.2|University governance measures
+16.2.1|Elected representation
+16.2.2|Students' union
+16.2.3|Identify and engage with local stakeholders
+16.2.4|Participatory bodies for stakeholder engagement
+16.2.5|University principles on corruption and bribery
+16.2.6|Academic freedom policy
+16.2.7|Publish financial data
+16.3|Working with government
+16.3.1|Provide expert advice to government
+16.3.2|Policy- and lawmakers outreach and education
+16.3.3|Participation in government research
+16.3.4|Neutral platform to discuss issues
+16.4|Proportion of graduates in law and civil enforcement
+16.4.1|Proportion of graduates in law
+17.1|Research into partnership for the goals
+17.2|Relationships to support the goals
+17.2.1|Relationships with regional NGOs and government for SDG policy
+17.2.2|Cross sectoral dialogue about SDGs
+17.2.3|International collaboration data gathering for SDG
+17.2.4|Collaboration for SDG best practice
+17.2.5|Collaboration with NGOs for SDGs
+17.3|Publication of SDG reports
+17.4|Education for the SDGs
+17.4.1|Education for SDGs: commitment to meaningful education
+17.4.2|Education for SDGs: specific courses on sustainability
+17.4.3|Education for SDGs in the wider community
+17.4.4|Sustainability literacy

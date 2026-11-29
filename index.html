@@ -409,7 +409,11 @@ async function demoApi(action){
         {code:'17.2.2',sdg:17,title:'Cross sectoral dialogue about SDGs',metric:'17.2',metric_title:'Relationships to support the goals',strength:'moderate',rationale:'มีหน่วยงานรัฐร่วมจัด'}],
       confidence:'กลาง', missing_info:['ไม่พบจำนวนผู้เข้าร่วมที่ยืนยันได้']}};
   if (action==='save') return {ok:true,id:'TU-DEMO-001',longRows:6,sheetUrl:'#'};
-  if (action==='recent') return {ok:true,items:[]};
+  if (action==='recent') return {ok:true,items:[
+    {date:'18/11/2026',name:'อบรมเชิงปฏิบัติการ "เศรษฐกิจหมุนเวียนสำหรับวิสาหกิจชุมชน"',units:'คณะเศรษฐศาสตร์; คณะสาธารณสุขศาสตร์',sdgs:'SDG 4; SDG 12; SDG 17',indicators:'4.3.3; 17.2.2',recorder:'ชล บุนนาค',url:'#'},
+    {date:'12/11/2026',name:'คลินิกสุขภาพเคลื่อนที่ชุมชนรอบศูนย์รังสิต',units:'คณะพยาบาลศาสตร์; โรงพยาบาลธรรมศาสตร์เฉลิมพระเกียรติ',sdgs:'SDG 3',indicators:'3.3.2; 3.3.1',recorder:'ทีม SDG Move',url:'#'},
+    {date:'05/11/2026',name:'เวทีเสวนานโยบายรับมือน้ำท่วมจังหวัดปทุมธานี',units:'คณะสถาปัตยกรรมศาสตร์และการผังเมือง',sdgs:'SDG 11; SDG 13; SDG 17',indicators:'13.3.3; 11.4.7; 17.2.2',recorder:'ทีม SDG Move',url:'#'},
+    {date:'28/10/2026',name:'ค่ายวิทยาศาสตร์สำหรับนักเรียนโรงเรียนในจังหวัดลำปาง',units:'คณะวิทยาศาสตร์และเทคโนโลยี',sdgs:'SDG 4',indicators:'4.3.4',recorder:'ทีม SDG Move',url:'#'}]};
 }
 
 loadMeta();

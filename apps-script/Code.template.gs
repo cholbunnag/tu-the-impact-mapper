@@ -25,20 +25,25 @@ var SHEET_UNITS = 'Units';
 
 var CAMPUSES = ['ท่าพระจันทร์', 'รังสิต', 'ลำปาง', 'พัทยา', 'ออนไลน์', 'นอกมหาวิทยาลัย', 'ไม่ระบุ'];
 var UNIT_TYPES = ['คณะ', 'วิทยาลัย', 'สถาบัน', 'ส่วนกลาง', 'หน่วยงานภายในคณะ', 'องค์กรนักศึกษา', 'ส่วนงานอื่น', 'ภาคีภายนอก'];
+var AREAS = ['teaching', 'research', 'stewardship', 'outreach'];
+var AREA_TH = { teaching: 'Teaching (การสอน)', research: 'Research (การวิจัย)', stewardship: 'Stewardship (การบริหารจัดการภายใน)', outreach: 'Outreach (การบริการและเชื่อมโยงสังคม)' };
 var STATUSES = ['อนุมัติโดยผู้บันทึก', 'ผ่านการตรวจทาน', 'ต้องแก้ไข', 'ใช้เป็นหลักฐาน THE แล้ว'];
 
 var ACTIVITY_HEADERS = [
   'Record ID', 'บันทึกเมื่อ', 'ผู้บันทึก', 'วันที่จัดกิจกรรม (เริ่ม)', 'วันที่สิ้นสุด', 'ปีข้อมูล (ค.ศ.)',
   'ชื่อกิจกรรม', 'ชื่อกิจกรรม (EN)', 'หน่วยงานผู้จัด (ทั้งหมด)', 'หน่วยงานหลัก', 'ประเภทหน่วยงาน',
   'ศูนย์การศึกษา', 'สถานที่', 'รูปแบบ', 'กลุ่มเป้าหมาย', 'จำนวนผู้เข้าร่วม', 'ภาคีภายนอก',
-  'SDG หลัก', 'SDG ที่เกี่ยวข้อง', 'รหัสตัวชี้วัด THE', 'ชื่อตัวชี้วัด THE', 'เหตุผลการ map',
+  'ประเภทกิจกรรม (THE)', 'SDG หลัก', 'SDG ที่เกี่ยวข้อง (ทั้งหมด)',
+  'SDG ของตัวชี้วัด', 'รหัสตัวชี้วัด THE', 'ชื่อตัวชี้วัด THE', 'หมวดของตัวชี้วัด', 'ระดับความสอดคล้อง', 'เหตุผลการ map', 'ตัวชี้วัดลำดับที่',
   'ความมั่นใจของ AI', 'สรุปกิจกรรม', 'ลิงก์ต้นทาง', 'ประเภทแหล่งข้อมูล', 'ลิงก์หลักฐานเพิ่มเติม',
   'สถานะการตรวจทาน', 'ผู้ใช้แก้ผล AI', 'หมายเหตุ'
 ];
 var LONG_HEADERS = [
   'Record ID', 'วันที่จัดกิจกรรม', 'ปีข้อมูล (ค.ศ.)', 'ชื่อกิจกรรม', 'หน่วยงาน', 'ประเภทหน่วยงาน',
-  'เป็นหน่วยงานหลัก', 'ศูนย์การศึกษา', 'SDG', 'รหัสตัวชี้วัด THE', 'ชื่อตัวชี้วัด THE', 'ลิงก์ต้นทาง', 'บันทึกเมื่อ'
+  'เป็นหน่วยงานหลัก', 'ศูนย์การศึกษา', 'SDG', 'รหัสตัวชี้วัด THE', 'ชื่อตัวชี้วัด THE', 'ลิงก์ต้นทาง', 'บันทึกเมื่อ', 'ประเภทกิจกรรม (THE)'
 ];
+var INDICATOR_HEADERS = ['รหัสตัวชี้วัด', 'SDG', 'Metric', 'ชื่อ Metric', 'ชื่อตัวชี้วัด', 'ประเภท (evidence/quantitative/research)', 'หมวด (teaching/research/stewardship/outreach)'];
+function col_(name) { return ACTIVITY_HEADERS.indexOf(name); }
 
 /* ---------- embedded starter data (also written to the Indicators / Units tabs) ---------- */
 var EMBEDDED_INDICATORS = /*__INDICATORS__*/[];
@@ -86,6 +91,8 @@ function getMeta_() {
     sheetUrl: ss_().getUrl(),
     campuses: CAMPUSES,
     unitTypes: UNIT_TYPES,
+    areas: AREAS,
+    areaLabels: AREA_TH,
     statuses: STATUSES,
     units: getUnits_(),
     indicators: getIndicators_(),
@@ -98,9 +105,9 @@ function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 function getIndicators_() {
   var sh = ss_().getSheetByName(SHEET_INDICATORS);
   if (!sh || sh.getLastRow() < 2) return EMBEDDED_INDICATORS;
-  var v = sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues();
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues();
   return v.filter(function (r) { return r[0]; }).map(function (r) {
-    return { code: String(r[0]), sdg: Number(r[1]), metric: String(r[2]), metric_title: String(r[3]), title: String(r[4]), type: String(r[5] || 'evidence') };
+    return { code: String(r[0]), sdg: Number(r[1]), metric: String(r[2]), metric_title: String(r[3]), title: String(r[4]), type: String(r[5] || 'evidence'), area: String(r[6] || '') };
   });
 }
 
@@ -212,7 +219,7 @@ function analyze_(req) {
   indicators.forEach(function (it) { byCode[it.code] = it; });
   result.indicators = (result.indicators || []).filter(function (x) { return byCode[x.code]; }).map(function (x) {
     var it = byCode[x.code];
-    return { code: x.code, sdg: it.sdg, title: it.title, metric: it.metric, metric_title: it.metric_title, type: it.type, rationale: x.rationale_th || '', strength: x.strength || '' };
+    return { code: x.code, sdg: it.sdg, title: it.title, metric: it.metric, metric_title: it.metric_title, type: it.type, area: it.area || '', rationale: x.rationale_th || '', strength: x.strength || '' };
   });
   // make sure SDG list covers indicator SDGs
   var sdgSet = {};
@@ -227,18 +234,25 @@ function analyze_(req) {
   };
 }
 
-/** Claude sometimes returns arrays/objects as JSON strings — coerce every field to the expected shape. */
+/** Claude sometimes returns arrays/objects as strings (JSON, or wrapped in <parameter> tags) — coerce to arrays. */
 function asArray_(v) {
-  if (Array.isArray(v)) return v;
-  if (v === null || v === undefined || v === '') return [];
-  if (typeof v === 'string') {
-    var t = v.trim();
-    if (t.charAt(0) === '[' || t.charAt(0) === '{') {
-      try { var p = JSON.parse(t); return Array.isArray(p) ? p : [p]; } catch (e) {}
-    }
-    return t.split(/\s*[;\n]\s*/).filter(String);
+  if (Array.isArray(v)) {
+    var out = [];
+    v.forEach(function (x) { if (typeof x === 'string' && /[{\[<]/.test(x)) { out = out.concat(asArray_(x)); } else { out.push(x); } });
+    return out;
   }
-  return [v];
+  if (v === null || v === undefined || v === '') return [];
+  if (typeof v === 'object') return [v];
+  var t = String(v).replace(/<\/?[a-zA-Z_][^>]*>/g, ' ').trim();
+  if (!t) return [];
+  try { var p = JSON.parse(t); return Array.isArray(p) ? p : [p]; } catch (e) {}
+  var objs = t.match(/\{[^{}]*\}/g);
+  if (objs) {
+    var parsed = [];
+    objs.forEach(function (o) { try { parsed.push(JSON.parse(o)); } catch (e) {} });
+    if (parsed.length) return parsed;
+  }
+  return t.split(/\s*[;\n]\s*/).map(function (x) { return x.replace(/^["'\s]+|["'\s]+$/g, ''); }).filter(String);
 }
 function asBool_(v) { return v === true || v === 'true' || v === 1; }
 function normalizeResult_(r) {
@@ -249,6 +263,7 @@ function normalizeResult_(r) {
   }).filter(function (o) { return o.name; });
   if (r.organizers.length && !r.organizers.some(function (o) { return o.is_lead; })) r.organizers[0].is_lead = true;
   r.campus = asArray_(r.campus).map(String).filter(function (c) { return CAMPUSES.indexOf(c) >= 0; });
+  r.activity_areas = asArray_(r.activity_areas).map(function (a) { return String(a).toLowerCase().trim(); }).filter(function (a) { return AREAS.indexOf(a) >= 0; });
   r.partners = asArray_(r.partners).map(String);
   r.missing_info = asArray_(r.missing_info).map(String);
   r.sdgs = asArray_(r.sdgs).map(function (s) {
@@ -274,7 +289,7 @@ function catalogText_(indicators) {
   indicators.forEach(function (it) {
     if (it.type === 'research') return;
     if (it.metric !== last) { lines.push('## ' + it.metric + ' ' + it.metric_title + ' [SDG ' + it.sdg + ']'); last = it.metric; }
-    lines.push(it.code + ' | ' + it.title + (it.type === 'quantitative' ? ' (quantitative data metric)' : ''));
+    lines.push(it.code + ' | ' + it.title + (it.area ? ' [' + it.area + ']' : '') + (it.type === 'quantitative' ? ' (quantitative data metric)' : ''));
   });
   return lines.join('\n');
 }
@@ -310,6 +325,10 @@ var ANALYSIS_TOOL = {
       target_group: { type: 'string', description: 'Participants / beneficiaries, in Thai' },
       participants: { type: ['integer', 'null'], description: 'Number of participants if stated, else null' },
       partners: { type: 'array', items: { type: 'string' }, description: 'External partners (government, NGOs, companies, communities, foreign universities)' },
+      activity_areas: {
+        type: 'array', items: { type: 'string', enum: AREAS },
+        description: "THE's four broad areas this activity belongs to (usually one, at most two): teaching = credit-bearing courses/curriculum or learning for enrolled students; research = research projects, research conferences/seminars, publications; stewardship = managing the university's own campus, operations, policies, staff and student welfare; outreach = work with/for communities, schools, government, industry, NGOs and the public beyond the university"
+      },
       sdgs: {
         type: 'array', description: 'Relevant SDGs (1-17). Mark exactly one as primary.',
         items: { type: 'object', properties: { sdg: { type: 'integer', minimum: 1, maximum: 17 }, is_primary: { type: 'boolean' } }, required: ['sdg', 'is_primary'] }
@@ -329,13 +348,13 @@ var ANALYSIS_TOOL = {
       confidence: { type: 'string', enum: ['สูง', 'กลาง', 'ต่ำ'], description: 'Overall confidence in the extraction and mapping' },
       missing_info: { type: 'array', items: { type: 'string' }, description: 'Information the reviewer should check or add (Thai)' }
     },
-    required: ['is_tu_activity', 'activity_name_th', 'activity_name_en', 'summary_th', 'start_date', 'end_date', 'date_note', 'organizers', 'campus', 'venue', 'format', 'target_group', 'participants', 'partners', 'sdgs', 'indicators', 'confidence', 'missing_info']
+    required: ['is_tu_activity', 'activity_name_th', 'activity_name_en', 'summary_th', 'start_date', 'end_date', 'date_note', 'organizers', 'campus', 'venue', 'format', 'target_group', 'participants', 'partners', 'activity_areas', 'sdgs', 'indicators', 'confidence', 'missing_info']
   }
 };
 
 function systemPrompt_(indicators, units) {
   return [
-    'You are an analyst at SDG Move, Thammasat University (TU), Thailand, preparing evidence for the Times Higher Education (THE) Sustainability Impact Ratings (formerly THE Impact Rankings).',
+    'You are an analyst at SDG Move, Thammasat University (TU), Thailand, preparing evidence for the Times Higher Education (THE) Sustainability Impact Ratings (formerly THE Impact Rankings), methodology 2026 v2.',
     'Read the source material about one activity and record it with the record_activity tool. Always respond by calling record_activity exactly once, with no other text. Write Thai fields in formal Thai.',
     '',
     'Extraction rules:',
@@ -343,6 +362,8 @@ function systemPrompt_(indicators, units) {
     '- Dates: output Gregorian YYYY-MM-DD. Thai years (พ.ศ.) minus 543. If the post gives only a weekday or "วันนี้", infer from the post publication date and say so in date_note.',
     '- One activity can have several organising units; list all and mark the lead unit. Match names to the TU unit list where possible (use the list spelling).',
     '- Units of the central administration (สำนักงานอธิการบดี, กอง..., สำนัก..., ศูนย์ระดับมหาวิทยาลัย) are type ส่วนกลาง.',
+    '- Every array field must be a real JSON array of objects/strings, never a string containing JSON or markup.',
+    '- Classify activity_areas into THE four broad areas: teaching, research, stewardship, outreach (see the field description).',
     '- Campuses: ท่าพระจันทร์ (Bangkok), รังสิต (Pathum Thani), ลำปาง, พัทยา. Use ออนไลน์ for online-only and นอกมหาวิทยาลัย for activities held in communities, schools, provinces etc.',
     '',
     'Mapping rules (THE methodology):',
@@ -429,14 +450,12 @@ function findByUrl_(url) {
   var sh = ss_().getSheetByName(SHEET_ACTIVITIES);
   if (!sh || sh.getLastRow() < 2 || !url) return [];
   var n = normUrl_(url);
-  var col = ACTIVITY_HEADERS.indexOf('ลิงก์ต้นทาง') + 1;
-  var ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
-  var names = sh.getRange(2, 7, sh.getLastRow() - 1, 1).getValues();
-  var urls = sh.getRange(2, col, sh.getLastRow() - 1, 1).getValues();
-  var out = [];
-  for (var i = 0; i < urls.length; i++) {
-    if (urls[i][0] && normUrl_(urls[i][0]) === n) out.push({ id: ids[i][0], name: names[i][0] });
-  }
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, ACTIVITY_HEADERS.length).getValues();
+  var seen = {}, out = [];
+  v.forEach(function (r) {
+    var u = r[col_('ลิงก์ต้นทาง')];
+    if (u && normUrl_(u) === n && !seen[r[0]]) { seen[r[0]] = 1; out.push({ id: r[0], name: r[col_('ชื่อกิจกรรม')] }); }
+  });
   return out;
 }
 
@@ -448,7 +467,9 @@ function toDate_(s) {
 
 function save_(rec, recorder) {
   if (!rec.activity_name_th) throw new Error('กรุณาระบุชื่อกิจกรรม');
-  if (!rec.organizers || !rec.organizers.length) throw new Error('กรุณาระบุหน่วยงานผู้จัดอย่างน้อย 1 หน่วยงาน');
+  var orgs = asArray_(rec.organizers).map(function (o) { return typeof o === 'string' ? { name: o, type: '' } : o; })
+    .filter(function (o) { return o && String(o.name || '').trim(); });
+  if (!orgs.length) throw new Error('กรุณาระบุหน่วยงานผู้จัดอย่างน้อย 1 หน่วยงาน');
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -458,49 +479,61 @@ function save_(rec, recorder) {
     var now = new Date();
     var id = 'TU-' + Utilities.formatDate(now, TZ, 'yyMMdd-HHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
 
-    var orgs = rec.organizers.filter(function (o) { return o && o.name; });
+    orgs.forEach(function (o) { o.name = String(o.name).trim(); });
     var lead = orgs.filter(function (o) { return o.is_lead; })[0] || orgs[0];
-    var inds = (rec.indicators || []).filter(function (x) { return x && x.code; });
-    var sdgs = (rec.sdgs || []).map(Number).filter(Boolean).sort(function (a, b) { return a - b; });
+    var catalog = {};
+    getIndicators_().forEach(function (it) { catalog[it.code] = it; });
+    var inds = asArray_(rec.indicators).filter(function (x) { return x && x.code; }).map(function (x) {
+      var it = catalog[x.code] || {};
+      return { code: x.code, sdg: Number(x.sdg || it.sdg), title: x.title || it.title || '', area: x.area || it.area || '', strength: x.strength || '', rationale: x.rationale || '' };
+    });
+    var sdgs = asArray_(rec.sdgs).map(Number).filter(Boolean).sort(function (a, b) { return a - b; });
     var primary = Number(rec.primary_sdg) || (sdgs[0] || '');
     var start = toDate_(rec.start_date);
     var year = start instanceof Date ? start.getFullYear() : '';
-    var campus = (rec.campus || []).join('; ');
+    var campus = asArray_(rec.campus).join('; ');
+    var areas = asArray_(rec.activity_areas).map(function (a) { return AREA_TH[a] || a; }).join('; ');
+    var STRENGTH_TH = { strong: 'สอดคล้องมาก', moderate: 'สอดคล้องบางส่วน', weak: 'เกี่ยวข้องเล็กน้อย' };
 
-    var row = [
-      id, now, recorder || rec.recorder || '', start, toDate_(rec.end_date), year,
-      rec.activity_name_th, rec.activity_name_en || '',
-      orgs.map(function (o) { return o.name; }).join('; '), lead ? lead.name : '',
-      uniq_(orgs.map(function (o) { return o.type; })).join('; '),
-      campus, rec.venue || '', rec.format || '', rec.target_group || '',
-      rec.participants === null || rec.participants === undefined || rec.participants === '' ? '' : Number(rec.participants),
-      (rec.partners || []).join('; '),
-      primary ? 'SDG ' + primary : '',
-      sdgs.map(function (s) { return 'SDG ' + s; }).join('; '),
-      inds.map(function (x) { return x.code; }).join('; '),
-      inds.map(function (x) { return x.code + ' ' + x.title; }).join('\n'),
-      inds.map(function (x) { return x.code + ': ' + (x.rationale || ''); }).join('\n'),
-      rec.confidence || '', rec.summary_th || '', rec.source_url || '', rec.source_type || '',
-      rec.evidence_links || '', STATUSES[0], rec.edited ? 'ใช่' : 'ไม่', rec.notes || ''
-    ];
-    ss.getSheetByName(SHEET_ACTIVITIES).appendRow(row);
-
-    // long table: one row per (unit × indicator); SDGs without indicators get their own rows
-    var long = [];
-    var items = inds.map(function (x) { return { sdg: Number(x.sdg), code: x.code, title: x.title }; });
-    sdgs.forEach(function (s) {
-      if (!items.some(function (x) { return x.sdg === s; })) items.push({ sdg: s, code: '', title: '' });
+    var base = {
+      'Record ID': id, 'บันทึกเมื่อ': now, 'ผู้บันทึก': recorder || '', 'วันที่จัดกิจกรรม (เริ่ม)': start, 'วันที่สิ้นสุด': toDate_(rec.end_date),
+      'ปีข้อมูล (ค.ศ.)': year, 'ชื่อกิจกรรม': rec.activity_name_th, 'ชื่อกิจกรรม (EN)': rec.activity_name_en || '',
+      'หน่วยงานผู้จัด (ทั้งหมด)': orgs.map(function (o) { return o.name; }).join('; '), 'หน่วยงานหลัก': lead.name,
+      'ประเภทหน่วยงาน': uniq_(orgs.map(function (o) { return o.type; })).join('; '), 'ศูนย์การศึกษา': campus,
+      'สถานที่': rec.venue || '', 'รูปแบบ': rec.format || '', 'กลุ่มเป้าหมาย': rec.target_group || '',
+      'จำนวนผู้เข้าร่วม': rec.participants === null || rec.participants === undefined || rec.participants === '' ? '' : Number(rec.participants),
+      'ภาคีภายนอก': asArray_(rec.partners).join('; '), 'ประเภทกิจกรรม (THE)': areas,
+      'SDG หลัก': primary ? 'SDG ' + primary : '', 'SDG ที่เกี่ยวข้อง (ทั้งหมด)': sdgs.map(function (n) { return 'SDG ' + n; }).join('; '),
+      'ความมั่นใจของ AI': rec.confidence || '', 'สรุปกิจกรรม': rec.summary_th || '', 'ลิงก์ต้นทาง': rec.source_url || '',
+      'ประเภทแหล่งข้อมูล': rec.source_type || '', 'ลิงก์หลักฐานเพิ่มเติม': rec.evidence_links || '', 'สถานะการตรวจทาน': STATUSES[0],
+      'ผู้ใช้แก้ผล AI': rec.edited ? 'ใช่' : 'ไม่', 'หมายเหตุ': rec.notes || ''
+    };
+    // one row per indicator; SDGs without an indicator get a row of their own
+    var items = inds.slice();
+    sdgs.forEach(function (n) { if (!items.some(function (x) { return x.sdg === n; })) items.push({ sdg: n, code: '', title: '', area: '', strength: '', rationale: '' }); });
+    if (!items.length) items.push({ sdg: '', code: '', title: '', area: '', strength: '', rationale: '' });
+    var rows = items.map(function (x, i) {
+      var r = Object.assign({}, base, {
+        'SDG ของตัวชี้วัด': x.sdg ? 'SDG ' + x.sdg : '', 'รหัสตัวชี้วัด THE': x.code, 'ชื่อตัวชี้วัด THE': x.title,
+        'หมวดของตัวชี้วัด': x.area, 'ระดับความสอดคล้อง': STRENGTH_TH[x.strength] || (x.code ? 'เพิ่มโดยผู้ใช้' : ''),
+        'เหตุผลการ map': x.rationale, 'ตัวชี้วัดลำดับที่': (i + 1) + '/' + items.length
+      });
+      return ACTIVITY_HEADERS.map(function (h) { return r[h] === undefined ? '' : r[h]; });
     });
-    if (!items.length) items.push({ sdg: '', code: '', title: '' });
+    var ash = ss.getSheetByName(SHEET_ACTIVITIES);
+    ash.getRange(ash.getLastRow() + 1, 1, rows.length, ACTIVITY_HEADERS.length).setValues(rows);
+
+    // long table: one row per (unit × indicator)
+    var long = [];
     orgs.forEach(function (o) {
       items.forEach(function (x) {
         long.push([id, start, year, rec.activity_name_th, o.name, o.type || '', o === lead ? 'ใช่' : '', campus,
-          x.sdg ? 'SDG ' + x.sdg : '', x.code, x.title, rec.source_url || '', now]);
+          x.sdg ? 'SDG ' + x.sdg : '', x.code, x.title, rec.source_url || '', now, areas]);
       });
     });
     var lsh = ss.getSheetByName(SHEET_LONG);
     lsh.getRange(lsh.getLastRow() + 1, 1, long.length, LONG_HEADERS.length).setValues(long);
-    return { ok: true, id: id, longRows: long.length, sheetUrl: ss.getUrl() };
+    return { ok: true, id: id, rows: rows.length, longRows: long.length, sheetUrl: ss.getUrl() };
   } finally {
     lock.releaseLock();
   }
@@ -511,13 +544,21 @@ function uniq_(a) { var s = {}; return a.filter(function (x) { if (!x || s[x]) r
 function recent_(limit) {
   var sh = ss_().getSheetByName(SHEET_ACTIVITIES);
   if (!sh || sh.getLastRow() < 2) return { ok: true, items: [] };
-  var n = Math.min(limit, sh.getLastRow() - 1);
+  var n = Math.min(400, sh.getLastRow() - 1);
   var v = sh.getRange(sh.getLastRow() - n + 1, 1, n, ACTIVITY_HEADERS.length).getDisplayValues().reverse();
-  return {
-    ok: true, items: v.map(function (r) {
-      return { id: r[0], savedAt: r[1], recorder: r[2], date: r[3], name: r[6], units: r[8], sdgs: r[18], indicators: r[19], url: r[24], status: r[27] };
-    })
-  };
+  var byId = {}, order = [];
+  v.forEach(function (r) {
+    var id = r[0]; if (!id) return;
+    if (!byId[id]) {
+      byId[id] = { id: id, savedAt: r[col_('บันทึกเมื่อ')], recorder: r[col_('ผู้บันทึก')], date: r[col_('วันที่จัดกิจกรรม (เริ่ม)')],
+        name: r[col_('ชื่อกิจกรรม')], units: r[col_('หน่วยงานผู้จัด (ทั้งหมด)')], areas: r[col_('ประเภทกิจกรรม (THE)')],
+        sdgs: r[col_('SDG ที่เกี่ยวข้อง (ทั้งหมด)')], codes: [], url: r[col_('ลิงก์ต้นทาง')], status: r[col_('สถานะการตรวจทาน')] };
+      order.push(id);
+    }
+    var c = r[col_('รหัสตัวชี้วัด THE')];
+    if (c && byId[id].codes.indexOf(c) < 0) byId[id].codes.unshift(c);
+  });
+  return { ok: true, items: order.slice(0, limit).map(function (id) { var x = byId[id]; x.indicators = x.codes.join('; '); delete x.codes; return x; }) };
 }
 
 /* =================================== SETUP ================================== */
@@ -526,9 +567,12 @@ function recent_(limit) {
 function setup() {
   ensureSheets_();
   var ss = ss_();
-  if (ss.getSheetByName(SHEET_INDICATORS).getLastRow() < 2) {
-    var ir = EMBEDDED_INDICATORS.map(function (it) { return [it.code, it.sdg, it.metric, it.metric_title, it.title, it.type]; });
-    ss.getSheetByName(SHEET_INDICATORS).getRange(2, 1, ir.length, 6).setValues(ir);
+  var ish = ss.getSheetByName(SHEET_INDICATORS);
+  if (ish.getLastRow() < 2 || ish.getLastRow() - 1 !== EMBEDDED_INDICATORS.length || String(ish.getRange(1, 7).getValue()) !== INDICATOR_HEADERS[6]) {
+    ish.clearContents();
+    ish.getRange(1, 1, 1, INDICATOR_HEADERS.length).setValues([INDICATOR_HEADERS]).setFontWeight('bold').setBackground('#1f3864').setFontColor('#ffffff');
+    var ir = EMBEDDED_INDICATORS.map(function (it) { return [it.code, it.sdg, it.metric, it.metric_title, it.title, it.type, it.area || '']; });
+    ish.getRange(2, 1, ir.length, INDICATOR_HEADERS.length).setNumberFormat('@').setValues(ir);
   }
   if (ss.getSheetByName(SHEET_UNITS).getLastRow() < 2) {
     var ur = EMBEDDED_UNITS.map(function (u) { return [u.name, u.type]; });
@@ -558,16 +602,32 @@ function ensureSheets_() {
   var ss = ss_();
   ensureSheet_(ss, SHEET_ACTIVITIES, ACTIVITY_HEADERS, true);
   ensureSheet_(ss, SHEET_LONG, LONG_HEADERS, true);
-  ensureSheet_(ss, SHEET_INDICATORS, ['รหัสตัวชี้วัด', 'SDG', 'Metric', 'ชื่อ Metric', 'ชื่อตัวชี้วัด', 'ประเภท (evidence/quantitative/research)'], false);
+  ensureSheet_(ss, SHEET_INDICATORS, INDICATOR_HEADERS, false);
   ensureSheet_(ss, SHEET_UNITS, ['ชื่อหน่วยงาน', 'ประเภทหน่วยงาน'], false);
   var act = ss.getSheetByName(SHEET_ACTIVITIES);
-  var stCol = ACTIVITY_HEADERS.indexOf('สถานะการตรวจทาน') + 1;
+  var stCol = col_('สถานะการตรวจทาน') + 1;
   act.getRange(2, stCol, act.getMaxRows() - 1, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(true).build());
 }
 
+/** Creates the tab if missing. If the header row is from an older layout: keep old data in a renamed archive tab and start fresh. */
 function ensureSheet_(ss, name, headers, filter) {
-  var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  var sh = ss.getSheetByName(name);
+  if (sh) {
+    var cur = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].filter(String);
+    var same = cur.length === headers.length && cur.every(function (h, i) { return h === headers[i]; });
+    if (cur.length && !same && name !== SHEET_INDICATORS) {
+      if (sh.getLastRow() > 1) {
+        sh.setName(name + '_เก่า_' + Utilities.formatDate(new Date(), TZ, 'yyMMdd-HHmm'));
+        if (sh.getFilter()) sh.getFilter().remove();
+        sh = null;
+      } else {
+        if (sh.getFilter()) sh.getFilter().remove();
+        sh.clear();
+      }
+    }
+  }
+  if (!sh) sh = ss.insertSheet(name);
   var first = sh.getRange(1, 1, 1, headers.length).getValues()[0];
   if (first.join('') === '') {
     sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold').setBackground('#1f3864').setFontColor('#ffffff').setWrap(true);

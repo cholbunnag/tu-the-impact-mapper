@@ -142,6 +142,9 @@ function fetchPage_(url) {
     }
   }
   best.isFacebook = isFb;
+  // Facebook often serves only its login page: title "Facebook"/"Log in" and no og:description
+  var fbWall = isFb && (!best.description || /^(facebook|log in|เข้าสู่ระบบ)/i.test(best.title || '') || /log in|เข้าสู่ระบบ|ลงชื่อเข้าใช้/i.test(best.text.slice(0, 400)) && best.description.length < 40);
+  if (fbWall) { best.text = ''; best.title = ''; best.image = ''; best.score = 0; }
   best.thin = best.score < 250;
   return best;
 }

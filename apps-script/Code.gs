@@ -292,7 +292,7 @@ var ANALYSIS_TOOL = {
 function systemPrompt_(indicators, units) {
   return [
     'You are an analyst at SDG Move, Thammasat University (TU), Thailand, preparing evidence for the Times Higher Education (THE) Sustainability Impact Ratings (formerly THE Impact Rankings).',
-    'Read the source material about one activity and record it with the record_activity tool. Write Thai fields in formal Thai.',
+    'Read the source material about one activity and record it with the record_activity tool. Always respond by calling record_activity exactly once, with no other text. Write Thai fields in formal Thai.',
     '',
     'Extraction rules:',
     '- Use only facts in the source. Never invent dates, numbers, units or partners; leave empty/null and list them in missing_info.',
@@ -345,11 +345,15 @@ function callClaude_(url, page, pasted, indicators, units) {
     max_tokens: 3000,
     system: systemPrompt_(indicators, units),
     tools: [ANALYSIS_TOOL],
-    tool_choice: { type: 'tool', name: 'record_activity' },
+    tool_choice: { type: 'auto' },
     messages: [{ role: 'user', content: content }]
   };
 
   var res = postAnthropic_(key, payload);
+  if (res.code === 400 && /tool_choice/.test(res.body)) {   // some models reject tool_choice → fall back to default
+    delete payload.tool_choice;
+    res = postAnthropic_(key, payload);
+  }
   if (res.code === 400 && page.image) {           // image URL could not be fetched → retry without it
     payload.messages[0].content = content.filter(function (c) { return c.type !== 'image'; });
     res = postAnthropic_(key, payload);

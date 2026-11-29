@@ -255,8 +255,11 @@ $('clearBtn').onclick = reset;
 function reset(){ $('url').value=''; $('pasted').value=''; show('step1msg'); $('step2').classList.add('hidden'); $('done').classList.add('hidden'); $('step1').classList.remove('hidden'); AI=null; }
 
 /* ---------------- step 2: review ---------------- */
+const arr = v => { if (Array.isArray(v)) return v; if (v==null||v==='') return [];
+  if (typeof v==='string'){ try{ const p=JSON.parse(v); return Array.isArray(p)?p:[p]; }catch(e){ return v.split(/\s*[;\n]\s*/).filter(Boolean); } } return [v]; };
 function renderReview(r){
   const a = r.result;
+  ['organizers','sdgs','indicators','campus','partners','missing_info'].forEach(k=>a[k]=arr(a[k]));
   STATE = {
     orgs: (a.organizers||[]).map(o=>({...o})),
     sdgs: new Set((a.sdgs||[]).map(s=>s.sdg)),

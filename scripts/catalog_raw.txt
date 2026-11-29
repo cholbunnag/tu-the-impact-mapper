@@ -195,7 +195,7 @@
 13.2.1|Low carbon energy tracking
 13.2.2|Low-carbon energy use
 13.3|Environmental education measures
-13.3.1|Local education programmes on climate change
+13.3.1|Local education programmes on climate
 13.3.2|Climate Action Plan, shared
 13.3.3|Co-operative planning for climate change disasters
 13.3.4|Inform and support government
@@ -265,6 +265,23 @@
 17.2.4|Collaboration for SDG best practice
 17.2.5|Collaboration with NGOs for SDGs
 17.3|Publication of SDG reports
+17.3.1|Publication of SDG reports: SDG 1 (No Poverty)
+17.3.2|Publication of SDG reports: SDG 2 (Zero Hunger)
+17.3.3|Publication of SDG reports: SDG 3 (Good Health and Well-being)
+17.3.4|Publication of SDG reports: SDG 4 (Quality Education)
+17.3.5|Publication of SDG reports: SDG 5 (Gender Equality)
+17.3.6|Publication of SDG reports: SDG 6 (Clean Water and Sanitation)
+17.3.7|Publication of SDG reports: SDG 7 (Affordable and Clean Energy)
+17.3.8|Publication of SDG reports: SDG 8 (Decent Work and Economic Growth)
+17.3.9|Publication of SDG reports: SDG 9 (Industry, Innovation and Infrastructure)
+17.3.10|Publication of SDG reports: SDG 10 (Reduced Inequalities)
+17.3.11|Publication of SDG reports: SDG 11 (Sustainable Cities and Communities)
+17.3.12|Publication of SDG reports: SDG 12 (Responsible Consumption and Production)
+17.3.13|Publication of SDG reports: SDG 13 (Climate Action)
+17.3.14|Publication of SDG reports: SDG 14 (Life Below Water)
+17.3.15|Publication of SDG reports: SDG 15 (Life on Land)
+17.3.16|Publication of SDG reports: SDG 16 (Peace, Justice and Strong Institutions)
+17.3.17|Publication of SDG reports: SDG 17 (Partnerships for the Goals)
 17.4|Education for the SDGs
 17.4.1|Education for SDGs: commitment to meaningful education
 17.4.2|Education for SDGs: specific courses on sustainability

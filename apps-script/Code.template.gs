@@ -202,7 +202,7 @@ function analyze_(req) {
 
   var indicators = getIndicators_();
   var units = getUnits_();
-  var result = callClaude_(url, page, pasted, indicators, units);
+  var result = normalizeResult_(callClaude_(url, page, pasted, indicators, units));
 
   // validate indicator codes and attach titles
   var byCode = {};
@@ -222,6 +222,47 @@ function analyze_(req) {
     page: { title: page.title, image: page.image, published: page.published, chars: (page.text || '').length, thin: page.thin },
     duplicates: url ? findByUrl_(url) : []
   };
+}
+
+/** Claude sometimes returns arrays/objects as JSON strings — coerce every field to the expected shape. */
+function asArray_(v) {
+  if (Array.isArray(v)) return v;
+  if (v === null || v === undefined || v === '') return [];
+  if (typeof v === 'string') {
+    var t = v.trim();
+    if (t.charAt(0) === '[' || t.charAt(0) === '{') {
+      try { var p = JSON.parse(t); return Array.isArray(p) ? p : [p]; } catch (e) {}
+    }
+    return t.split(/\s*[;\n]\s*/).filter(String);
+  }
+  return [v];
+}
+function asBool_(v) { return v === true || v === 'true' || v === 1; }
+function normalizeResult_(r) {
+  r = r || {};
+  r.organizers = asArray_(r.organizers).map(function (o) {
+    if (typeof o === 'string') o = { name: o, type: 'คณะ', is_lead: false };
+    return { name: String(o.name || '').trim(), type: String(o.type || 'คณะ'), is_lead: asBool_(o.is_lead) };
+  }).filter(function (o) { return o.name; });
+  if (r.organizers.length && !r.organizers.some(function (o) { return o.is_lead; })) r.organizers[0].is_lead = true;
+  r.campus = asArray_(r.campus).map(String).filter(function (c) { return CAMPUSES.indexOf(c) >= 0; });
+  r.partners = asArray_(r.partners).map(String);
+  r.missing_info = asArray_(r.missing_info).map(String);
+  r.sdgs = asArray_(r.sdgs).map(function (s) {
+    if (typeof s !== 'object') s = { sdg: s, is_primary: false };
+    return { sdg: parseInt(String(s.sdg).replace(/\D/g, ''), 10), is_primary: asBool_(s.is_primary) };
+  }).filter(function (s) { return s.sdg >= 1 && s.sdg <= 17; });
+  r.indicators = asArray_(r.indicators).map(function (x) {
+    if (typeof x !== 'object') x = { code: x };
+    return { code: String(x.code || '').trim(), strength: x.strength || '', rationale_th: x.rationale_th || x.rationale || '' };
+  });
+  var n = r.participants;
+  r.participants = (n === null || n === undefined || n === '' || isNaN(Number(n))) ? null : Number(n);
+  ['activity_name_th', 'activity_name_en', 'summary_th', 'start_date', 'end_date', 'date_note', 'venue', 'format', 'target_group', 'confidence'].forEach(function (k) {
+    r[k] = r[k] === null || r[k] === undefined ? '' : String(r[k]);
+  });
+  r.is_tu_activity = r.is_tu_activity === undefined ? true : asBool_(r.is_tu_activity);
+  return r;
 }
 
 function catalogText_(indicators) {

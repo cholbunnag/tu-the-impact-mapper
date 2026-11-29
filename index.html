@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TU × THE Impact Mapper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Prompt:wght@500;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+  :root{--navy:#1f3864;--navy2:#2c4a80;--accent:#e2762d;--bg:#f4f6fa;--card:#fff;--line:#dfe4ee;--muted:#647087;--ok:#1d7a46;--warn:#b26a00;--err:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Sarabun,system-ui,sans-serif;font-size:16px;background:var(--bg);color:#1c2333;line-height:1.55}
+  header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-family:Prompt,sans-serif;font-size:20px;margin:0;font-weight:600}
+  header .sub{opacity:.8;font-size:14px}
+  header nav{margin-left:auto;display:flex;gap:8px}
+  .tab{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:14px}
+  .tab.active{background:#fff;color:var(--navy)}
+  main{max-width:1060px;margin:0 auto;padding:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+  .card h2{font-family:Prompt,sans-serif;font-size:18px;margin:0 0 4px;color:var(--navy)}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+  label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+  input[type=text],input[type=url],input[type=date],input[type=number],input[type=password],select,textarea{width:100%;padding:9px 11px;border:1px solid #c9d1de;border-radius:8px;font:inherit;font-size:15px;background:#fff}
+  textarea{min-height:90px;resize:vertical}
+  .row{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+  .row3{display:grid;gap:14px;grid-template-columns:1fr 1fr 1fr}
+  @media(max-width:720px){.row,.row3{grid-template-columns:1fr}}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;background:var(--navy);color:#fff}
+  .btn:hover{background:var(--navy2)}
+  .btn.accent{background:var(--accent)} .btn.ghost{background:#eef1f7;color:var(--navy)} .btn.small{padding:5px 10px;font-size:13px}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .msg{border-radius:8px;padding:10px 14px;margin:12px 0;font-size:15px}
+  .msg.info{background:#eaf1fb;color:#1d4580}.msg.warn{background:#fff4e0;color:var(--warn)}.msg.err{background:#fdecea;color:var(--err)}.msg.ok{background:#e7f5ec;color:var(--ok)}
+  .hidden{display:none!important}
+  .spinner{width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .sdg-grid{display:flex;flex-wrap:wrap;gap:6px}
+  .sdg{width:44px;height:44px;border-radius:6px;border:2px solid transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer;opacity:.28;display:flex;align-items:center;justify-content:center;font-family:Prompt,sans-serif}
+  .sdg.on{opacity:1;border-color:#1c2333}
+  .org{display:grid;grid-template-columns:1fr 180px 110px 36px;gap:8px;align-items:center;margin-bottom:8px}
+  @media(max-width:720px){.org{grid-template-columns:1fr 1fr}}
+  .org .lead{font-size:14px;display:flex;gap:4px;align-items:center;font-weight:400;margin:0}
+  .x{background:#f3f4f7;border:0;border-radius:6px;height:36px;cursor:pointer;font-size:18px;color:var(--muted)}
+  .ind{border:1px solid var(--line);border-left:5px solid #999;border-radius:8px;padding:10px 12px;margin-bottom:10px}
+  .ind-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+  .ind-code{font-weight:700;color:var(--navy)}
+  .ind-meta{font-size:13px;color:var(--muted)}
+  .badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;margin-left:6px}
+  .b-strong{background:#e7f5ec;color:var(--ok)}.b-moderate{background:#fff4e0;color:var(--warn)}.b-weak{background:#eef1f7;color:var(--muted)}.b-user{background:#ece7fb;color:#5b3fb0}
+  .ind textarea{min-height:52px;margin-top:6px;font-size:14px}
+  .checks{display:flex;flex-wrap:wrap;gap:6px 16px}
+  .checks label{font-weight:400;margin:0;display:flex;gap:6px;align-items:center}
+  .preview{display:flex;gap:14px;align-items:flex-start;background:#f8f9fc;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:6px}
+  .preview img{width:110px;max-height:110px;object-fit:cover;border-radius:6px}
+  .preview .t{font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f0f3f8;color:var(--navy)}
+  dialog{border:0;border-radius:12px;padding:22px;max-width:520px;width:92%}
+  dialog::backdrop{background:rgba(20,30,50,.45)}
+  .foot{color:var(--muted);font-size:13px;text-align:center;padding:10px 0 30px}
+  a{color:var(--navy2)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>TU × THE Impact Mapper</h1>
+    <div class="sub">บันทึกกิจกรรมของส่วนงาน มธ. และ map กับตัวชี้วัด THE Sustainability Impact Ratings ด้วย Claude</div>
+  </div>
+  <nav>
+    <button class="tab active" data-view="add">เพิ่มกิจกรรม</button>
+    <button class="tab" data-view="recent">รายการล่าสุด</button>
+    <button class="tab" id="openSettings">ตั้งค่า</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ===== ADD ===== -->
+  <section id="view-add">
+    <div class="card" id="step1">
+      <h2>1. วางลิงก์กิจกรรม</h2>
+      <p class="hint">ลิงก์ข่าวบนเว็บไซต์ หรือโพสต์เฟซบุ๊กสาธารณะของส่วนงาน — ระบบจะอ่านเนื้อหาและให้ Claude สกัดข้อมูลให้ตรวจทานก่อนบันทึก</p>
+      <label for="url">ลิงก์ (URL)</label>
+      <input type="url" id="url" placeholder="https://www.facebook.com/... หรือ https://www.tu.ac.th/...">
+      <label for="pasted">ข้อความเพิ่มเติม (ไม่บังคับ)</label>
+      <textarea id="pasted" placeholder="ถ้าเป็นโพสต์เฟซบุ๊กที่ระบบอ่านไม่ได้ ให้คัดลอกข้อความโพสต์มาวางที่นี่ หรือใส่รายละเอียดที่ไม่มีในลิงก์"></textarea>
+      <div id="step1msg"></div>
+      <div class="actions">
+        <button class="btn accent" id="analyzeBtn"><span id="analyzeSpin" class="spinner hidden"></span><span id="analyzeLabel">วิเคราะห์ด้วย Claude</span></button>
+        <button class="btn ghost" id="clearBtn">ล้าง</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="step2">
+      <h2>2. ตรวจทานและแก้ไขข้อมูล</h2>
+      <p class="hint">ข้อมูลด้านล่างสกัดโดย AI — โปรดตรวจทุกช่องก่อนกดอนุมัติ ข้อมูลจะยังไม่ถูกบันทึกจนกว่าจะกดปุ่ม "อนุมัติและบันทึก"</p>
+      <div id="previewBox"></div>
+      <div id="dupBox"></div>
+      <div id="aiNotes"></div>
+
+      <div class="row">
+        <div><label for="f_name">ชื่อกิจกรรม (ไทย) *</label><input type="text" id="f_name"></div>
+        <div><label for="f_name_en">ชื่อกิจกรรม (อังกฤษ)</label><input type="text" id="f_name_en"></div>
+      </div>
+      <div class="row3">
+        <div><label for="f_start">วันที่จัดกิจกรรม</label><input type="date" id="f_start"></div>
+        <div><label for="f_end">วันที่สิ้นสุด (ถ้ามี)</label><input type="date" id="f_end"></div>
+        <div><label for="f_format">รูปแบบ</label>
+          <select id="f_format"><option>ออนไซต์</option><option>ออนไลน์</option><option>ไฮบริด</option><option>ไม่ระบุ</option></select></div>
+      </div>
+      <div class="ind-meta" id="f_datenote"></div>
+
+      <label>หน่วยงานผู้จัด * <span class="ind-meta">(จัดร่วมได้หลายหน่วยงาน — เลือก "หลัก" 1 หน่วยงาน)</span></label>
+      <div id="orgs"></div>
+      <button class="btn ghost small" id="addOrg">+ เพิ่มหน่วยงาน</button>
+      <datalist id="unitList"></datalist>
+
+      <label>ศูนย์การศึกษา</label>
+      <div class="checks" id="campuses"></div>
+
+      <div class="row">
+        <div><label for="f_venue">สถานที่</label><input type="text" id="f_venue"></div>
+        <div><label for="f_target">กลุ่มเป้าหมาย / ผู้เข้าร่วม</label><input type="text" id="f_target"></div>
+      </div>
+      <div class="row">
+        <div><label for="f_participants">จำนวนผู้เข้าร่วม</label><input type="number" id="f_participants" min="0"></div>
+        <div><label for="f_partners">ภาคีภายนอก <span class="ind-meta">(คั่นด้วย ;)</span></label><input type="text" id="f_partners"></div>
+      </div>
+      <label for="f_summary">สรุปกิจกรรม</label>
+      <textarea id="f_summary"></textarea>
+
+      <label>SDG ที่เกี่ยวข้อง <span class="ind-meta">(คลิกเพื่อเลือก/ยกเลิก)</span></label>
+      <div class="sdg-grid" id="sdgGrid"></div>
+      <div class="row"><div><label for="f_primary">SDG หลัก</label><select id="f_primary"></select></div><div></div></div>
+
+      <label>ตัวชี้วัด THE ที่ map ได้</label>
+      <div id="inds"></div>
+      <div class="row">
+        <div><select id="addIndSel"></select></div>
+        <div><button class="btn ghost small" id="addInd">+ เพิ่มตัวชี้วัดนี้</button>
+          <label class="ind-meta" style="display:inline-flex;gap:6px;font-weight:400"><input type="checkbox" id="allInd"> แสดงทุก SDG</label></div>
+      </div>
+
+      <div class="row">
+        <div><label for="f_evidence">ลิงก์หลักฐานเพิ่มเติม</label><input type="text" id="f_evidence" placeholder="เช่น ลิงก์รายงาน รูปภาพ หรือเอกสาร"></div>
+        <div><label for="f_notes">หมายเหตุ</label><input type="text" id="f_notes"></div>
+      </div>
+
+      <div id="step2msg"></div>
+      <div class="actions">
+        <button class="btn" id="saveBtn"><span id="saveSpin" class="spinner hidden"></span>อนุมัติและบันทึกลง Google Sheet</button>
+        <button class="btn ghost" id="cancelBtn">ยกเลิก</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="done">
+      <h2>บันทึกเรียบร้อย</h2>
+      <div id="doneMsg"></div>
+      <div class="actions"><button class="btn accent" id="nextBtn">เพิ่มกิจกรรมถัดไป</button></div>
+    </div>
+  </section>
+
+  <!-- ===== RECENT ===== -->
+  <section id="view-recent" class="hidden">
+    <div class="card">
+      <h2>รายการที่บันทึกล่าสุด</h2>
+      <p class="hint">20 รายการล่าสุด — ดูทั้งหมด จัดเรียงตามหน่วยงาน SDG หรือตัวชี้วัดได้ใน <a id="sheetLink" target="_blank" rel="noopener">Google Sheet</a></p>
+      <div id="recentBox">กำลังโหลด…</div>
+    </div>
+  </section>
+  <div class="foot">พัฒนาโดย SDG Move มหาวิทยาลัยธรรมศาสตร์ · ตัวชี้วัดอ้างอิง THE Impact Rankings Methodology 2025 v1.2 (ใช้ต่อใน Sustainability Impact Ratings)</div>
+</main>
+
+<dialog id="settings">
+  <h2 style="font-family:Prompt;color:var(--navy);margin-top:0">ตั้งค่า</h2>
+  <label for="s_api">Web App URL (Google Apps Script)</label>
+  <input type="url" id="s_api" placeholder="https://script.google.com/macros/s/.../exec">
+  <label for="s_code">รหัสทีม</label>
+  <input type="password" id="s_code" placeholder="ขอจากผู้ดูแลระบบ">
+  <label for="s_name">ชื่อผู้บันทึก</label>
+  <input type="text" id="s_name" placeholder="ชื่อ-นามสกุล / ส่วนงาน">
+  <p class="hint" style="margin-top:10px">ค่าจะถูกเก็บไว้ในเบราว์เซอร์นี้เท่านั้น</p>
+  <div class="actions"><button class="btn" id="saveSettings">บันทึก</button><button class="btn ghost" id="closeSettings">ปิด</button></div>
+</dialog>
+
+<script>
+const SDG_COLORS = ['#E5243B','#DDA63A','#4C9F38','#C5192D','#FF3A21','#26BDE2','#FCC30B','#A21942','#FD6925','#DD1367','#FD9D24','#BF8B2E','#3F7E44','#0A97D9','#56C02B','#00689D','#19486A'];
+const $ = id => document.getElementById(id);
+const DEMO = new URLSearchParams(location.search).has('demo');
+let META = null, AI = null, STATE = null;
+
+/* ---------------- settings ---------------- */
+const cfg = () => ({
+  api: localStorage.getItem('tuim_api') || (window.APP_CONFIG && APP_CONFIG.API_URL) || '',
+  code: localStorage.getItem('tuim_code') || '',
+  name: localStorage.getItem('tuim_name') || ''
+});
+function openSettings(){ const c=cfg(); $('s_api').value=c.api; $('s_code').value=c.code; $('s_name').value=c.name; $('settings').showModal(); }
+$('openSettings').onclick = openSettings;
+$('closeSettings').onclick = () => $('settings').close();
+$('saveSettings').onclick = () => {
+  localStorage.setItem('tuim_api',$('s_api').value.trim());
+  localStorage.setItem('tuim_code',$('s_code').value.trim());
+  localStorage.setItem('tuim_name',$('s_name').value.trim());
+  $('settings').close(); META=null; loadMeta();
+};
+
+/* ---------------- API ---------------- */
+async function api(action, body={}){
+  if (DEMO) return demoApi(action, body);
+  const c = cfg();
+  if (!c.api) { openSettings(); throw new Error('กรุณาตั้งค่า Web App URL ก่อน'); }
+  const res = await fetch(c.api, {method:'POST', body: JSON.stringify({action, accessCode:c.code, ...body})});
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'เกิดข้อผิดพลาด');
+  return data;
+}
+async function loadMeta(){
+  try { META = await api('meta'); fillMeta(); } catch(e){ show('step1msg','err',e.message); }
+}
+function fillMeta(){
+  $('unitList').innerHTML = META.units.map(u=>`<option value="${esc(u.name)}">${esc(u.type)}</option>`).join('');
+  $('sheetLink').href = META.sheetUrl;
+}
+
+/* ---------------- helpers ---------------- */
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function show(id, kind, html){ $(id).innerHTML = html ? `<div class="msg ${kind}">${html}</div>` : ''; }
+function busy(btn, spin, on){ $(btn).disabled=on; $(spin).classList.toggle('hidden',!on); }
+function view(v){
+  document.querySelectorAll('.tab[data-view]').forEach(t=>t.classList.toggle('active',t.dataset.view===v));
+  $('view-add').classList.toggle('hidden', v!=='add'); $('view-recent').classList.toggle('hidden', v!=='recent');
+  if (v==='recent') loadRecent();
+}
+document.querySelectorAll('.tab[data-view]').forEach(t=>t.onclick=()=>view(t.dataset.view));
+
+/* ---------------- step 1: analyze ---------------- */
+$('analyzeBtn').onclick = async () => {
+  const url = $('url').value.trim(), pastedText = $('pasted').value.trim();
+  if (!url && !pastedText) return show('step1msg','warn','กรุณาใส่ลิงก์หรือข้อความ');
+  show('step1msg'); busy('analyzeBtn','analyzeSpin',true); $('analyzeLabel').textContent='Claude กำลังอ่านและวิเคราะห์… (ประมาณ 15–40 วินาที)';
+  try {
+    if (!META) META = await api('meta'), fillMeta();
+    const r = await api('analyze', {url, pastedText});
+    if (r.needsText) { show('step1msg','warn', esc(r.message)); $('pasted').focus(); return; }
+    AI = r; renderReview(r);
+  } catch(e){ show('step1msg','err', esc(e.message)); }
+  finally { busy('analyzeBtn','analyzeSpin',false); $('analyzeLabel').textContent='วิเคราะห์ด้วย Claude'; }
+};
+$('clearBtn').onclick = reset;
+function reset(){ $('url').value=''; $('pasted').value=''; show('step1msg'); $('step2').classList.add('hidden'); $('done').classList.add('hidden'); $('step1').classList.remove('hidden'); AI=null; }
+
+/* ---------------- step 2: review ---------------- */
+function renderReview(r){
+  const a = r.result;
+  STATE = {
+    orgs: (a.organizers||[]).map(o=>({...o})),
+    sdgs: new Set((a.sdgs||[]).map(s=>s.sdg)),
+    primary: ((a.sdgs||[]).find(s=>s.is_primary)||a.sdgs?.[0]||{}).sdg || '',
+    inds: (a.indicators||[]).map(x=>({...x, on:true})),
+    campus: new Set(a.campus||[])
+  };
+  if (!STATE.orgs.length) STATE.orgs.push({name:'',type:'คณะ',is_lead:true});
+  const p = r.page||{};
+  $('previewBox').innerHTML = `<div class="preview">${p.image?`<img src="${esc(p.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
+    <div><div class="t">${esc(p.title||'(ไม่มีชื่อหน้า)')}</div><div class="ind-meta">แหล่ง: ${esc(r.sourceType)} · อ่านข้อความได้ ${p.chars||0} ตัวอักษร${p.published?` · เผยแพร่ ${esc(p.published.slice(0,10))}`:''}</div>
+    <div class="ind-meta">ความมั่นใจของ AI: <b>${esc(a.confidence)}</b>${a.is_tu_activity===false?' · <b style="color:var(--err)">AI ประเมินว่าอาจไม่ใช่กิจกรรมของ มธ.</b>':''}</div></div></div>`;
+  show('dupBox', 'warn', (r.duplicates||[]).length ? `ลิงก์นี้เคยบันทึกแล้ว: ${r.duplicates.map(d=>esc(d.id+' '+d.name)).join(', ')} — ตรวจสอบก่อนบันทึกซ้ำ` : '');
+  show('aiNotes','info', (a.missing_info||[]).length ? '<b>สิ่งที่ควรตรวจ/เพิ่มเติม:</b><br>• '+a.missing_info.map(esc).join('<br>• ') : '');
+  $('f_name').value=a.activity_name_th||''; $('f_name_en').value=a.activity_name_en||'';
+  $('f_start').value=a.start_date||''; $('f_end').value=a.end_date||''; $('f_format').value=a.format||'ไม่ระบุ';
+  $('f_datenote').textContent = a.date_note ? 'ที่มาของวันที่: '+a.date_note : '';
+  $('f_venue').value=a.venue||''; $('f_target').value=a.target_group||'';
+  $('f_participants').value = a.participants ?? ''; $('f_partners').value=(a.partners||[]).join('; ');
+  $('f_summary').value=a.summary_th||''; $('f_evidence').value=''; $('f_notes').value='';
+  renderOrgs(); renderCampus(); renderSdgs(); renderInds();
+  show('step2msg'); $('step2').classList.remove('hidden'); $('step2').scrollIntoView({behavior:'smooth'});
+}
+
+function renderOrgs(){
+  const types = META.unitTypes;
+  $('orgs').innerHTML = STATE.orgs.map((o,i)=>`<div class="org">
+    <input type="text" list="unitList" value="${esc(o.name)}" data-i="${i}" data-k="name" placeholder="ชื่อหน่วยงาน">
+    <select data-i="${i}" data-k="type">${types.map(t=>`<option ${t===o.type?'selected':''}>${t}</option>`).join('')}</select>
+    <label class="lead"><input type="radio" name="lead" ${o.is_lead?'checked':''} data-i="${i}" data-k="lead"> หลัก</label>
+    <button class="x" data-del="${i}" title="ลบ">×</button></div>`).join('');
+  $('orgs').querySelectorAll('[data-k]').forEach(el=>el.oninput=el.onchange=e=>{
+    const i=+el.dataset.i, k=el.dataset.k;
+    if (k==='lead') STATE.orgs.forEach((o,j)=>o.is_lead=(j===i));
+    else { STATE.orgs[i][k]=el.value;
+      if (k==='name'){ const u=META.units.find(u=>u.name===el.value); if(u){ STATE.orgs[i].type=u.type; el.parentElement.querySelector('select').value=u.type; } } }
+  });
+  $('orgs').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ STATE.orgs.splice(+b.dataset.del,1); if(STATE.orgs.length && !STATE.orgs.some(o=>o.is_lead)) STATE.orgs[0].is_lead=true; renderOrgs(); });
+}
+$('addOrg').onclick=()=>{ STATE.orgs.push({name:'',type:'คณะ',is_lead:!STATE.orgs.length}); renderOrgs(); };
+
+function renderCampus(){
+  $('campuses').innerHTML = META.campuses.map(c=>`<label><input type="checkbox" value="${c}" ${STATE.campus.has(c)?'checked':''}> ${c}</label>`).join('');
+  $('campuses').querySelectorAll('input').forEach(cb=>cb.onchange=()=>cb.checked?STATE.campus.add(cb.value):STATE.campus.delete(cb.value));
+}
+
+function renderSdgs(){
+  $('sdgGrid').innerHTML = Array.from({length:17},(_,i)=>i+1).map(n=>
+    `<div class="sdg ${STATE.sdgs.has(n)?'on':''}" style="background:${SDG_COLORS[n-1]}" data-n="${n}" title="SDG ${n} ${esc(META.sdgNames[n]||'')}">${n}</div>`).join('');
+  $('sdgGrid').querySelectorAll('.sdg').forEach(d=>d.onclick=()=>{ const n=+d.dataset.n; STATE.sdgs.has(n)?STATE.sdgs.delete(n):STATE.sdgs.add(n); renderSdgs(); fillIndSelect(); });
+  const list=[...STATE.sdgs].sort((a,b)=>a-b);
+  if (!list.includes(+STATE.primary)) STATE.primary = list[0]||'';
+  $('f_primary').innerHTML = list.map(n=>`<option value="${n}" ${n==STATE.primary?'selected':''}>SDG ${n} ${esc(META.sdgNames[n]||'')}</option>`).join('') || '<option value="">— เลือก SDG ด้านบน —</option>';
+  $('f_primary').onchange=()=>STATE.primary=$('f_primary').value;
+  fillIndSelect();
+}
+
+function renderInds(){
+  $('inds').innerHTML = STATE.inds.length ? STATE.inds.map((x,i)=>`<div class="ind" style="border-left-color:${SDG_COLORS[x.sdg-1]}">
+    <div class="ind-head"><label style="margin:0;font-weight:400;display:flex;gap:8px;align-items:flex-start">
+      <input type="checkbox" ${x.on?'checked':''} data-on="${i}" style="margin-top:5px">
+      <span><span class="ind-code">${esc(x.code)}</span> ${esc(x.title)}
+      <span class="badge b-${x.strength||'user'}">${({strong:'สอดคล้องมาก',moderate:'สอดคล้องบางส่วน',weak:'เกี่ยวข้องเล็กน้อย'})[x.strength]||'เพิ่มโดยผู้ใช้'}</span>
+      <div class="ind-meta">SDG ${x.sdg} · ${esc(x.metric)} ${esc(x.metric_title)}</div></span></label>
+      <button class="x" data-rm="${i}" title="ลบ">×</button></div>
+    <textarea data-rat="${i}" placeholder="เหตุผลการ map">${esc(x.rationale)}</textarea></div>`).join('')
+    : '<div class="msg info">ยังไม่มีตัวชี้วัด — เลือกเพิ่มจากรายการด้านล่าง</div>';
+  $('inds').querySelectorAll('[data-on]').forEach(c=>c.onchange=()=>STATE.inds[+c.dataset.on].on=c.checked);
+  $('inds').querySelectorAll('[data-rat]').forEach(t=>t.oninput=()=>STATE.inds[+t.dataset.rat].rationale=t.value);
+  $('inds').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{STATE.inds.splice(+b.dataset.rm,1); renderInds(); fillIndSelect();});
+}
+function fillIndSelect(){
+  if (!META) return;
+  const all=$('allInd').checked, have=new Set(STATE.inds.map(x=>x.code));
+  const pool = META.indicators.filter(x=>x.type!=='research' && !have.has(x.code) && (all || STATE.sdgs.has(x.sdg)));
+  $('addIndSel').innerHTML = pool.length ? pool.map(x=>`<option value="${x.code}">${x.code} ${esc(x.title)}${x.type==='quantitative'?' (ข้อมูลเชิงปริมาณ)':''}</option>`).join('')
+    : '<option value="">— เลือก SDG หรือติ๊ก "แสดงทุก SDG" —</option>';
+}
+$('allInd').onchange=fillIndSelect;
+$('addInd').onclick=()=>{
+  const it = META.indicators.find(x=>x.code===$('addIndSel').value); if(!it) return;
+  STATE.inds.push({...it, strength:'', rationale:'', on:true}); STATE.sdgs.add(it.sdg); renderSdgs(); renderInds();
+};
+
+/* ---------------- save ---------------- */
+function collect(){
+  return {
+    activity_name_th:$('f_name').value.trim(), activity_name_en:$('f_name_en').value.trim(),
+    start_date:$('f_start').value, end_date:$('f_end').value, format:$('f_format').value,
+    organizers: STATE.orgs.filter(o=>o.name.trim()).map(o=>({name:o.name.trim(), type:o.type, is_lead:!!o.is_lead})),
+    campus:[...STATE.campus], venue:$('f_venue').value.trim(), target_group:$('f_target').value.trim(),
+    participants: $('f_participants').value===''?null:+$('f_participants').value,
+    partners: $('f_partners').value.split(/[;\n]/).map(s=>s.trim()).filter(Boolean),
+    summary_th:$('f_summary').value.trim(),
+    sdgs:[...STATE.sdgs].sort((a,b)=>a-b), primary_sdg: STATE.primary,
+    indicators: STATE.inds.filter(x=>x.on).map(x=>({code:x.code, sdg:x.sdg, title:x.title, rationale:x.rationale})),
+    confidence: AI.result.confidence, source_url:$('url').value.trim(), source_type: AI.sourceType,
+    evidence_links:$('f_evidence').value.trim(), notes:$('f_notes').value.trim()
+  };
+}
+function wasEdited(rec){
+  const a=AI.result, j=v=>JSON.stringify(v);
+  return rec.activity_name_th!==(a.activity_name_th||'') || rec.start_date!==(a.start_date||'') || rec.end_date!==(a.end_date||'') ||
+    j(rec.organizers.map(o=>o.name))!==j((a.organizers||[]).map(o=>o.name)) || j(rec.sdgs)!==j((a.sdgs||[]).map(s=>s.sdg).sort((x,y)=>x-y)) ||
+    j(rec.indicators.map(x=>x.code))!==j((a.indicators||[]).map(x=>x.code)) || j(rec.campus)!==j(a.campus||[]) || rec.summary_th!==(a.summary_th||'');
+}
+$('saveBtn').onclick = async () => {
+  const rec = collect();
+  if (!rec.activity_name_th) return show('step2msg','warn','กรุณาระบุชื่อกิจกรรม');
+  if (!rec.organizers.length) return show('step2msg','warn','กรุณาระบุหน่วยงานผู้จัดอย่างน้อย 1 หน่วยงาน');
+  if (!rec.sdgs.length) return show('step2msg','warn','กรุณาเลือก SDG อย่างน้อย 1 เป้าหมาย');
+  if (!cfg().name && !DEMO){ openSettings(); return show('step2msg','warn','กรุณาใส่ชื่อผู้บันทึกในหน้าตั้งค่า'); }
+  rec.edited = wasEdited(rec);
+  busy('saveBtn','saveSpin',true); show('step2msg');
+  try {
+    const r = await api('save', {record:rec, recorder:cfg().name});
+    $('step1').classList.add('hidden'); $('step2').classList.add('hidden'); $('done').classList.remove('hidden');
+    show('doneMsg','ok', `บันทึกกิจกรรม <b>${esc(rec.activity_name_th)}</b> แล้ว (รหัส ${esc(r.id)}) · ${rec.organizers.length} หน่วยงาน × ${rec.indicators.length||rec.sdgs.length} ตัวชี้วัด/SDG = ${r.longRows} แถวในแท็บ Mapping_Long<br><a href="${esc(r.sheetUrl)}" target="_blank" rel="noopener">เปิด Google Sheet</a>`);
+    window.scrollTo({top:0,behavior:'smooth'});
+  } catch(e){ show('step2msg','err',esc(e.message)); }
+  finally { busy('saveBtn','saveSpin',false); }
+};
+$('cancelBtn').onclick = () => { $('step2').classList.add('hidden'); window.scrollTo({top:0,behavior:'smooth'}); };
+$('nextBtn').onclick = reset;
+
+/* ---------------- recent ---------------- */
+async function loadRecent(){
+  $('recentBox').textContent='กำลังโหลด…';
+  try {
+    if (!META) { META = await api('meta'); fillMeta(); }
+    const r = await api('recent',{limit:20});
+    $('recentBox').innerHTML = r.items.length ? `<table><tr><th>วันที่จัด</th><th>กิจกรรม</th><th>หน่วยงาน</th><th>SDG</th><th>ตัวชี้วัด</th><th>ผู้บันทึก</th></tr>${
+      r.items.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name)}</td><td>${esc(x.units)}</td><td>${esc(x.sdgs)}</td><td>${esc(x.indicators)}</td><td>${esc(x.recorder)}</td></tr>`).join('')}</table>`
+      : 'ยังไม่มีข้อมูล';
+  } catch(e){ $('recentBox').innerHTML=`<div class="msg err">${esc(e.message)}</div>`; }
+}
+
+/* ---------------- demo mode (?demo) ---------------- */
+async function demoApi(action){
+  await new Promise(r=>setTimeout(r,500));
+  if (action==='meta') { const ind = await (await fetch('data/the_indicators.json')).json();
+    return {ok:true, sheetUrl:'#', campuses:['ท่าพระจันทร์','รังสิต','ลำปาง','พัทยา','ออนไลน์','นอกมหาวิทยาลัย','ไม่ระบุ'], unitTypes:['คณะ','วิทยาลัย','สถาบัน','ส่วนกลาง','หน่วยงานภายในคณะ','องค์กรนักศึกษา','ส่วนงานอื่น','ภาคีภายนอก'],
+      units:[{name:'คณะเศรษฐศาสตร์',type:'คณะ'},{name:'คณะสาธารณสุขศาสตร์',type:'คณะ'}], indicators:ind.indicators, sdgNames:ind.sdg_names}; }
+  if (action==='analyze') return {ok:true, sourceType:'Facebook', duplicates:[], page:{title:'ตัวอย่างโพสต์กิจกรรม',chars:1840,published:'2026-11-20T10:00:00+0700'},
+    result:{is_tu_activity:true, activity_name_th:'อบรมเชิงปฏิบัติการ "เศรษฐกิจหมุนเวียนสำหรับวิสาหกิจชุมชน"', activity_name_en:'Workshop on Circular Economy for Community Enterprises',
+      summary_th:'คณะเศรษฐศาสตร์ร่วมกับคณะสาธารณสุขศาสตร์จัดอบรมให้แก่วิสาหกิจชุมชนในจังหวัดปทุมธานี เรื่องการลดขยะและการใช้ทรัพยากรหมุนเวียน', start_date:'2026-11-18', end_date:'', date_note:'ระบุในโพสต์',
+      organizers:[{name:'คณะเศรษฐศาสตร์',type:'คณะ',is_lead:true},{name:'คณะสาธารณสุขศาสตร์',type:'คณะ',is_lead:false}], campus:['รังสิต'], venue:'อาคารเรียนรวม SC', format:'ออนไซต์',
+      target_group:'สมาชิกวิสาหกิจชุมชน จ.ปทุมธานี', participants:60, partners:['สำนักงานพาณิชย์จังหวัดปทุมธานี'], sdgs:[{sdg:12,is_primary:true},{sdg:4,is_primary:false},{sdg:17,is_primary:false}],
+      indicators:[{code:'4.3.3',sdg:4,title:'Vocational training events (lifelong learning)',metric:'4.3',metric_title:'Lifelong learning measures',strength:'strong',rationale:'เป็นการอบรมทักษะวิชาชีพที่เปิดให้บุคคลภายนอก'},
+        {code:'17.2.2',sdg:17,title:'Cross sectoral dialogue about SDGs',metric:'17.2',metric_title:'Relationships to support the goals',strength:'moderate',rationale:'มีหน่วยงานรัฐร่วมจัด'}],
+      confidence:'กลาง', missing_info:['ไม่พบจำนวนผู้เข้าร่วมที่ยืนยันได้']}};
+  if (action==='save') return {ok:true,id:'TU-DEMO-001',longRows:6,sheetUrl:'#'};
+  if (action==='recent') return {ok:true,items:[]};
+}
+
+loadMeta();
+if (!cfg().api && !DEMO) setTimeout(openSettings, 300);
+</script>
+</body>
+</html>
